@@ -1,6 +1,6 @@
 {
   "name": "kitchenlink-e2e",
-  "version": "0.2.0",
+  "version": "1.0.0-beta.1",
   "private": true,
   "description": "KitchenLink · Pruebas de pantalla de punta a punta (Playwright)",
   "type": "module",

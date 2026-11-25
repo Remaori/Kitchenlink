@@ -1,6 +1,6 @@
 {
   "name": "kitchenlink-frontend",
-  "version": "0.2.0",
+  "version": "1.0.0-beta.1",
   "private": true,
   "description": "KitchenLink · Aplicación React (SPA) para todos los roles",
   "type": "module",

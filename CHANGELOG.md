@@ -6,6 +6,10 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
 
 ## [Sin publicar]
 
+## [1.0.0-beta.1] · 2026-11-25
+
+Hito «Software en beta»: los 14 casos de uso del diseño están liberados.
+
 ### Agregado
 
 - **Menú, categorías y productos:**
@@ -47,6 +51,16 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
     cuenta; al cubrir el total se genera el ticket y la mesa queda libre;
   - arqueo de caja sin cerrar el corte, y "Cuentas abiertas" para ver todas las mesas con comanda;
   - impresión en la impresora térmica de la red (ESC/POS) o, sin ella, desde el navegador en tamaño de ticket.
+- **Historial de ventas** (revisión del 25 nov, pantalla 08):
+  - las ventas del día por método (efectivo, tarjeta y transferencia) y lo cancelado;
+  - los tickets del día con su vista previa, para reimprimir o exportar a CSV (se abre en Excel con acentos);
+  - los cortes Z: fondo, lo cobrado por método, el efectivo esperado, el contado y la diferencia. "Generar corte
+    Z" cierra el corte; con una cuenta cobrada a medias no se puede, y un corte cerrado ya no cambia;
+  - los cortes por mesero: cuentas, comensales y lo cobrado de las mesas de cada uno.
+- **Supervisión y reportes** (revisión del 25 nov, pantalla 10): ventas del día, comensales, ticket promedio,
+  rotación de mesas y cancelaciones, contra ayer; ventas por hora o por día (semana y mes); los 5 productos más
+  vendidos; el reporte de cancelaciones (quién pidió y quién autorizó) y el tiempo de rotación por mesa (Óptimo,
+  Alto o Crítico). Todo se calcula de las comandas, los pagos y las cancelaciones, y se exporta a CSV.
 - **Tiempo real** (Socket.IO): cuando cambia una comanda, una mesa, una reservación o el panel de cocina, las
   pantallas abiertas se actualizan al instante, sin recargar. El aviso solo dice qué cambió y cada pantalla
   vuelve a pedir sus datos con su sesión. Si se pierde la conexión, se refrescan solas cada 20 a 60 s.
@@ -183,5 +197,6 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
 - Configuración de Nginx con HTTPS local.
 - 30 pruebas automáticas.
 
-[Sin publicar]: https://github.com/Remaori/Kitchenlink/compare/v0.2.0...HEAD
+[Sin publicar]: https://github.com/Remaori/Kitchenlink/compare/v1.0.0-beta.1...HEAD
+[1.0.0-beta.1]: https://github.com/Remaori/Kitchenlink/releases/tag/v1.0.0-beta.1
 [0.2.0]: https://github.com/Remaori/Kitchenlink/releases/tag/v0.2.0

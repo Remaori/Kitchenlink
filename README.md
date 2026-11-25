@@ -64,6 +64,14 @@ internet.
   efectivo (con el cambio), tarjeta o transferencia. Varios pagos dividen la cuenta; al cubrirla se genera el
   ticket y la mesa queda libre. Si la mesa pide algo más, cancela el pre-ticket y el mesero puede agregar. El
   arqueo cuenta el cajón sin cerrar el corte, y los tickets salen en la impresora térmica o en el navegador.
+- **Historial de ventas:** las ventas del día por método, los tickets con su vista previa (reimprimir y exportar
+  a CSV), los cortes Z con el efectivo esperado, el contado y la diferencia, y lo que cobró cada mesero.
+
+**Supervisión**
+
+- **Reportes:** ventas del día, comensales, ticket promedio, rotación de mesas y cancelaciones contra ayer;
+  ventas por hora o por día, los 5 productos más vendidos, quién canceló qué y cuánto tarda cada mesa. Se
+  exportan a CSV.
 
 **Modelo de datos**
 
@@ -178,8 +186,9 @@ kitchenlink/
 │   ├── src/
 │   │   ├── seguridad/  inicio de sesión, sesiones, contraseñas, permisos, roles y usuarios
 │   │   ├── rutas/      /api/salud, /api/usuarios, /api/roles, /api/menu, /api/mesas, /api/reservaciones,
-│   │   │               /api/lista-espera, /api/comandas, /api/produccion, /api/caja
-│   │   ├── servicios/  reglas del menú, las mesas, la recepción, las comandas, cocina y barra y el cobro
+│   │   │               /api/lista-espera, /api/comandas, /api/produccion, /api/caja,
+│   │   │               /api/ventas, /api/reportes
+│   │   ├── servicios/  reglas del menú, las mesas, la recepción, las comandas, cocina y barra, el cobro, las ventas y los reportes
 │   │   ├── app.js      aplicación Express
 │   │   ├── db.js       conexión a PostgreSQL y transacciones con el usuario que opera
 │   │   └── server.js   punto de entrada
@@ -205,6 +214,8 @@ kitchenlink/
 - [Mesas](docs/MESAS.md): crear, editar, bloquear y dar de baja mesas; Mis mesas
 - [Recepción](docs/RECEPCION.md): reservaciones y lista de espera
 - [Comandas](docs/COMANDAS.md): abrir, capturar y enviar comandas; panel de cocina y barra; historial
+- [Caja](docs/CAJA.md): cobro, historial de ventas y cortes Z
+- [Reportes](docs/REPORTES.md): supervisión e indicadores del día
 - [Reloj y tiempo real](docs/RELOJ_Y_TIEMPO_REAL.md): el reloj de demostración y los avisos al instante entre pantallas
 - [Pruebas de validación](docs/PRUEBAS_DE_VALIDACION.md): menú, mesas, recepción y operaciones, con capturas
 - [Pruebas de caja negra (PDF)](docs/PRUEBAS_CAJA_NEGRA.pdf): cada caso de uso con sus clases de equivalencia, valores límite y capturas, y las pruebas de seguridad
