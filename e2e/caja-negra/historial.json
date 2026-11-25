@@ -1,0 +1,20 @@
+[
+  {
+    "revision": "2026-11-16",
+    "ejecutada": "2026-11-17T04:01:17.859Z",
+    "casos_de_uso": 11,
+    "casos": 129,
+    "pasan": 105,
+    "fallan": 0,
+    "pendientes": 24
+  },
+  {
+    "revision": "2026-11-18",
+    "ejecutada": "2026-11-18T18:37:52.493Z",
+    "casos_de_uso": 12,
+    "casos": 129,
+    "pasan": 114,
+    "fallan": 0,
+    "pendientes": 15
+  }
+]

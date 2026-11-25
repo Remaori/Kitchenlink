@@ -11,8 +11,8 @@ import { cambia, id, tiene, yo } from './ayudantes.js';
 const router = Router();
 router.use(autenticar());
 
-const comanda = id('comanda');
-const linea = (req) => id('producto en la comanda')({ params: { id: req.params.linea } });
+const comanda = id('esa comanda');
+const linea = (req) => id('ese producto en la comanda')({ params: { id: req.params.linea } });
 const consulta = exigirPermiso('comanda.abrir', 'pago.registrar', 'ticket.pre_ticket', 'reporte.ver');
 const trabaja = exigirPermiso('comanda.abrir');
 const modulo = exigirModulo('comandas');

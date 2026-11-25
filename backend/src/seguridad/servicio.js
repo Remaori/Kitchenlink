@@ -69,6 +69,11 @@ export async function iniciarSesion({ usuario, contrasena, ip, dispositivo }) {
     throw new ErrorHttp(400, 'DATOS_INCOMPLETOS', 'Escribe tu usuario y tu contraseña.');
   }
   const nombre = usuario.trim();
+  // Ningún usuario pasa de 40 caracteres ni ninguna contraseña de 72 bytes: se rechaza sin buscarlo,
+  // sin gastar un intento y sin guardar un texto enorme en el limitador (revisión del 18 nov)
+  if (nombre.length > 40 || Buffer.byteLength(contrasena, 'utf8') > pw.MAX_BYTES) {
+    throw new ErrorHttp(400, 'DATOS_INVALIDOS', 'El usuario es de máximo 40 caracteres y la contraseña de máximo 72.');
+  }
   const intento = limitador.reservarIntento(ip, nombre);
   if (intento.espera) {
     throw new ErrorHttp(429, 'DEMASIADOS_INTENTOS',

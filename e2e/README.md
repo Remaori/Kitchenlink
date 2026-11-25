@@ -41,6 +41,44 @@ dejó el anterior.
 Usan la misma base, API y app compilada que las demás pruebas de pantalla (`validacion.config.js`). Ayudantes
 compartidos (ventana, captura, entrar y salir): `validacion/comun.js`.
 
+## Pruebas de caja negra por caso de uso (con su documento)
+
+```bash
+npm run e2e:caja-negra                                 # desde la raíz: corre los casos y arma docs/PRUEBAS_CAJA_NEGRA.pdf
+E2E_OCULTO=1 E2E_LENTO=0 npm run e2e:caja-negra        # sin ventana y a velocidad normal (unos 3 min)
+npm run e2e:caja-negra:ui                              # en vivo: la lista de casos, cada paso y la pantalla al momento
+node caja-negra/documento.js                           # desde e2e/: volver a armar el PDF con la última corrida
+```
+
+Un archivo por caso de uso, de `caja-negra/01-iniciar-sesion.spec.js` a `caja-negra/14-supervision-y-reportes.spec.js`,
+en el orden del cronograma, y al final `caja-negra/15-seguridad.spec.js` con las pruebas de seguridad. Cada caso
+declara su técnica (clase válida o inválida, valor límite, escenario principal o alterno, excepción, transición de
+estado o permisos por rol), los datos que se ingresan (los inválidos a propósito van marcados), los pasos y el
+resultado esperado, y se ejecuta en la ventana como una persona. Al terminar, `caja-negra/documento.js` arma el PDF:
+portada (en blanco), control de versiones, técnicas, entorno, resumen, y por caso de uso su tabla de clases de
+equivalencia y una ficha por caso con su captura; luego las pruebas de seguridad y, al final, la matriz de cobertura.
+
+- **Cómo funcionan, con el diagrama del flujo** (para explicarlo): [docs/PRUEBAS_CAJA_NEGRA.md](../docs/PRUEBAS_CAJA_NEGRA.md).
+- **Escribir de más.** Un caso de valor límite teclea más caracteres de los permitidos (`escribirDeMas` en
+  `caja-negra/comun.js`) y revisa que el campo se detenga en su máximo: inicio de sesión, roles, usuarios, productos,
+  mesas, reservaciones, lista de espera y pagos.
+- **Pruebas de seguridad ("con malicia").** Los tipos de ataque están en `ATAQUES` (`caja-negra/casos-de-uso.js`)
+  y sus casos (CS-xx-yy) en `15-seguridad.spec.js`. Casi todos mandan la petición directo a la API, sin la
+  pantalla (`clienteApi` y `pedir`), y `mostrarPeticiones` deja como captura la petición y la respuesta. Van al
+  final para no cambiar los datos de los casos de uso; la fuerza bruta, al último (deja a `dbenitez` bloqueado
+  15 minutos en esa API de pruebas).
+- **Se actualiza con cada revisión.** Los casos de uso que todavía no se revisan salen como Pendientes, con sus
+  casos ya diseñados.
+- **Control de versiones.** Una corrida completa (no la del modo en vivo, que es solo para ver) reemplaza
+  `docs/PRUEBAS_CAJA_NEGRA.pdf` y anota su revisión en `caja-negra/historial.json`. Una corrida de un solo archivo
+  o con `--grep` deja el PDF en `evidencias-caja-negra/` y no toca el de `docs/`.
+- **Evidencias de la corrida** (capturas, `resultados.jsonl`, el HTML del documento): `evidencias-caja-negra/`,
+  que no se sube.
+- **Portada.** La primera página sale en blanco, sin número, para personalizarla aparte.
+- **Que la computadora no se suspenda** mientras corre: con la tapa cerrada, las pruebas se congelan y fallan.
+- Los intentos fallidos de inicio de sesión de toda la corrida suman 15 (8 de los casos de uso, 2 de inyección SQL
+  y 5 de fuerza bruta), por debajo de los 20 que bloquean al equipo.
+
 ## Cómo funcionan
 
 - **Base aparte.** Cada corrida borra e instala `kitchenlink_e2e` con los datos de demostración

@@ -64,7 +64,7 @@ export const Explicacion = ({ icono: Icono = Ic.IconoInfo, tono = '', children }
 export const Buscador = ({ valor, alCambiar, texto, className = '' }) => (
   <div className={`entrada con-icono-izq buscador ${className}`}>
     <Ic.IconoBuscar className="entrada-icono-izq" />
-    <input type="search" placeholder={texto} value={valor} onChange={(e) => alCambiar(e.target.value)} aria-label={texto} />
+    <input type="search" placeholder={texto} value={valor} maxLength={60} onChange={(e) => alCambiar(e.target.value)} aria-label={texto} />
   </div>
 );
 

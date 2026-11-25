@@ -116,8 +116,8 @@ export function revisor() {
 }
 
 // Id numérico de la ruta (/api/roles/:id). Cualquier otra cosa es "no existe".
-export function idDeRuta(valor, que = 'registro') {
+export function idDeRuta(valor, que = 'ese registro') {
   const id = Number(valor);
-  if (!Number.isSafeInteger(id) || id <= 0) throw new ErrorHttp(404, 'NO_ENCONTRADO', `No existe ese ${que}.`);
+  if (!Number.isSafeInteger(id) || id <= 0) throw new ErrorHttp(404, 'NO_ENCONTRADO', `No existe ${que}.`);
   return id;
 }

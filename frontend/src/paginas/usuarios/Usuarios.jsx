@@ -65,7 +65,7 @@ export default function Usuarios() {
         <div className="filtros">
           <div className="entrada con-icono-izq buscador">
             <Ic.IconoBuscar className="entrada-icono-izq" />
-            <input type="search" placeholder="Buscar por nombre o usuario..." value={busqueda}
+            <input type="search" placeholder="Buscar por nombre o usuario..." value={busqueda} maxLength={60}
               onChange={(e) => setBusqueda(e.target.value)} aria-label="Buscar por nombre o usuario" />
           </div>
           <select className="selector" value={rol} onChange={(e) => setRol(e.target.value)} aria-label="Filtrar por rol">

@@ -301,7 +301,7 @@ function DialogoProducto({ producto, categoriaId, categorias, alCerrar, alTermin
           <option value="">Elige…</option>
           {categorias.map((k) => <option key={k.id} value={k.id}>{k.nombre} · {k.destino === 'barra' ? 'Barra' : 'Cocina'}</option>)}
         </Selector>
-        <Entrada etiqueta="Precio" obligatorio value={f.valores.precio} onChange={f.campo('precio')} error={f.errores.precio}
+        <Entrada etiqueta="Precio" obligatorio value={f.valores.precio} maxLength={14} onChange={f.campo('precio')} error={f.errores.precio}
           inputMode="decimal" placeholder="0.00" ayuda={nuevo ? undefined : 'Las comandas ya capturadas conservan su precio.'} />
         <div className="ancho-completo">
           <Entrada etiqueta="Nombre" obligatorio value={f.valores.nombre} onChange={f.campo('nombre')} error={f.errores.nombre} maxLength={120} autoFocus data-foco />
@@ -350,7 +350,7 @@ function DialogoCategoria({ categoria, alCerrar, alTerminar }) {
           <Segmentos opciones={DESTINOS} valor={f.valores.destino} alCambiar={f.campo('destino')} etiqueta="Se prepara en" />
           {f.errores.destino && <p className="campo-error">{f.errores.destino}</p>}
         </div>
-        <Entrada etiqueta="Orden en el menú" value={f.valores.orden} onChange={f.campo('orden')} error={f.errores.orden} inputMode="numeric"
+        <Entrada etiqueta="Orden en el menú" value={f.valores.orden} maxLength={3} onChange={f.campo('orden')} error={f.errores.orden} inputMode="numeric"
           placeholder={nueva ? 'Al final' : undefined} />
         <div className="ancho-completo">
           <Entrada etiqueta="Descripción" value={f.valores.descripcion} onChange={f.campo('descripcion')} error={f.errores.descripcion} maxLength={200} />

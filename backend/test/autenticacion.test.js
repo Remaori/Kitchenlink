@@ -8,6 +8,7 @@ import jwt from 'jsonwebtoken';
 import { config } from '../src/config.js';
 import { pool } from '../src/db.js';
 import { crearApp } from '../src/app.js';
+import { manejadorErrores } from '../src/errores.js';
 import { instalarBase } from '../scripts/lib/instalador.js';
 import { restablecerDesdeServidor, crearGerenteDesdeServidor } from '../src/seguridad/servicio.js';
 import { reiniciarTodo } from '../src/seguridad/limitador.js';
@@ -94,6 +95,37 @@ describe('01 · Iniciar sesión', () => {
     const r = await request(app).post('/api/auth/iniciar-sesion').send({ usuario: 'lsaenz' });
     assert.equal(r.status, 400);
     assert.equal(r.body.codigo, 'DATOS_INCOMPLETOS');
+  });
+
+  test('usuario o contraseña enormes: 400, sin buscarlo ni gastar un intento (revisión del 18 nov)', async () => {
+    const enormes = [
+      { usuario: 'a'.repeat(41), contrasena: DEMO },
+      { usuario: 'lsaenz', contrasena: 'x'.repeat(73) },
+      { usuario: 'lsaenz', contrasena: 'ñ'.repeat(37) }, // 37 letras, 74 bytes
+      { usuario: 'x'.repeat(50_000), contrasena: 'x'.repeat(40_000) },
+    ];
+    const ip = nuevaIp();
+    for (const { usuario, contrasena } of enormes) {
+      const { r } = await entrar(usuario, contrasena, ip);
+      assert.equal(r.status, 400);
+      assert.equal(r.body.codigo, 'DATOS_INVALIDOS');
+    }
+    // Tres rechazos de lsaenz desde el mismo equipo y aún entra: no contaron como intentos fallidos
+    assert.equal((await entrar('lsaenz', DEMO, ip)).r.status, 200);
+  });
+
+  test('una petición de más de 100 KB: 413 con mensaje, no "error del servidor"', async () => {
+    const r = await request(app).post('/api/auth/iniciar-sesion').send({ usuario: 'x'.repeat(150_000), contrasena: 'x' });
+    assert.equal(r.status, 413);
+    assert.equal(r.body.codigo, 'PETICION_MUY_GRANDE');
+  });
+
+  test('un texto o un número que no cabe en la base: 400 con mensaje, no "error del servidor"', () => {
+    for (const code of ['22001', '22003']) {
+      const res = { status(estado) { this.estado = estado; return this; }, json() {} };
+      manejadorErrores({ code }, {}, res, () => {});
+      assert.equal(res.estado, 400);
+    }
   });
 
   test('dado de baja: con la contraseña correcta se le explica; con una incorrecta, no se revela nada', async () => {

@@ -16,6 +16,6 @@ router.get('/:destino', exigirPermiso('produccion.ver'), async (req, res) => {
 });
 
 router.post('/envios/:id/avanzar', exigirPermiso('produccion.cambiar_estado', 'comanda.abrir'),
-  cambia(['produccion', 'comandas', 'mesas'], (req) => produccion.avanzar(id('envío')(req), req.body, yo(req))));
+  cambia(['produccion', 'comandas', 'mesas'], (req) => produccion.avanzar(id('ese envío')(req), req.body, yo(req))));
 
 export default router;

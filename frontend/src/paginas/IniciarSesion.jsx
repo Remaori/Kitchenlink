@@ -38,10 +38,10 @@ export default function IniciarSesion() {
         <p className="acceso-subtitulo">Sistema de gestión de restaurante</p>
 
         <div className="acceso-campos">
-          <Campo etiqueta="Usuario" placeholder="Nombre de usuario" value={usuario} autoFocus
+          <Campo etiqueta="Usuario" placeholder="Nombre de usuario" value={usuario} maxLength={40} autoFocus
             autoComplete="username" autoCapitalize="none" spellCheck={false}
             onChange={(e) => { setUsuario(e.target.value); setError(null); }} icono={<IconoUsuario />} />
-          <CampoContrasena etiqueta="Contraseña" placeholder="••••••••••" value={contrasena}
+          <CampoContrasena etiqueta="Contraseña" placeholder="••••••••••" value={contrasena} maxLength={72}
             autoComplete="current-password" onChange={(e) => { setContrasena(e.target.value); setError(null); }} />
         </div>
 

@@ -10,7 +10,7 @@ import { cambia, id, tiene, yo } from './ayudantes.js';
 const router = Router();
 router.use(autenticar());
 
-const mesa = id('mesa');
+const mesa = id('esa mesa');
 const consulta = exigirPermiso('mesa.ver', 'mesa.administrar', 'comanda.abrir', 'reservacion.gestionar');
 const administra = exigirPermiso('mesa.administrar');
 

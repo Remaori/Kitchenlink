@@ -8,7 +8,7 @@ import { idDeRuta } from '../validacion.js';
 const router = Router();
 router.use(autenticar(), exigirPermiso('usuario.administrar'));
 
-const id = (req) => idDeRuta(req.params.id, 'usuario');
+const id = (req) => idDeRuta(req.params.id, 'ese usuario');
 const yo = (req) => req.sesion.usuario.id;
 // Las respuestas con contraseñas temporales no se guardan en ninguna caché
 const sinCache = (res) => res.set('Cache-Control', 'no-store');

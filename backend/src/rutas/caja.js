@@ -6,8 +6,8 @@ import * as ventas from '../servicios/ventas.js';
 import * as reportes from '../servicios/reportes.js';
 import { cambia, id, yo } from './ayudantes.js';
 
-const comanda = id('comanda');
-const corte = id('corte');
+const comanda = id('esa comanda');
+const corte = id('ese corte');
 const temas = ['caja', 'comandas', 'mesas'];
 const enviarArchivo = (res, { nombre, contenido }) => res
   .set('Content-Type', 'text/csv; charset=utf-8')

@@ -56,11 +56,21 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
   una fecha que no existe se rechaza.
 - **Hora de la aplicación:** la da el servidor en cada respuesta, para que los minutos de espera y las
   tolerancias se vean igual en todas las tablets.
-- **Pruebas automáticas:** pasan de 71 a 185, incluidas peticiones al mismo tiempo en el menú, las mesas, la
+- **Pruebas automáticas:** pasan de 71 a 188, incluidas peticiones al mismo tiempo en el menú, las mesas, la
   recepción y las comandas, el reloj de demostración y el tiempo real con dispositivos conectados.
 - **Pruebas de validación en pantalla** (`npm run e2e:validacion`): Microsoft Edge recorre solo 37 casos y
   guarda una captura de cada uno. Los resultados del menú, las mesas, la recepción y las operaciones de mesas,
   con sus capturas, están en `docs/PRUEBAS_DE_VALIDACION.md`.
+- **Pruebas de caja negra por caso de uso** (`npm run e2e:caja-negra`): 136 casos para los 14 casos de uso,
+  diseñados con clases de equivalencia, valores límite (incluido escribir de más en los formularios principales),
+  escenarios, excepciones, transiciones de estado y permisos por rol. Se ejecutan solos en el navegador y arman
+  `docs/PRUEBAS_CAJA_NEGRA.pdf`, con los datos que se ingresaron (los inválidos a propósito marcados), el
+  resultado esperado y el obtenido, y una captura por caso. El documento crece con cada revisión
+  (`npm run e2e:caja-negra:ui` las muestra en vivo, paso a paso).
+- **Pruebas de seguridad** (revisión del 18 nov), en el mismo documento: 22 casos que intentan romper el
+  sistema a propósito: inyección SQL, código escondido en los textos, sesiones falsas o cerradas, acciones sin
+  permiso, la comanda de otro mesero, datos enormes y fuerza bruta. Casi todas mandan la petición directo a la
+  API, como un atacante, y su evidencia es la petición y la respuesta.
 - Diagrama entidad-relación actualizado (20 tablas y 35 relaciones).
 - **Respaldo de la base** (`npm run db:respaldar`): copia completa con `pg_dump` en `backend/respaldos/` o en
   la carpeta que se indique (el disco externo). Cómo programarla cada noche y cómo restaurar:
@@ -68,6 +78,12 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
 
 ### Cambiado
 
+- **Registrar pago sin caja abierta** (revisión del 18 nov): el botón seguía gris sin explicar por qué. Ahora,
+  junto a él, dice "Para registrar pagos, primero abre tu caja con «Abrir caja», arriba: cada quien cobra en
+  su propia caja."
+- **Límites de lo que se escribe** (revisión del 18 nov): los campos de texto, de dinero y de número
+  dejan de aceptar más al llegar a su máximo (usuario 40, contraseña 72, montos 14, teléfonos 20, personas 3…). El inicio de sesión
+  rechaza un usuario o una contraseña más largos sin buscarlo ni contarlo como intento fallido.
 - **Reservaciones sin empalmes con la mesa ocupada** (revisión del 11 nov): una reservación ya no aparta una
   mesa con un grupo sentado antes de que termine su servicio (2 h desde que se sentó o se abrió la comanda).
   La base la rechaza ("La mesa 08 está ocupada y se libera hacia las 20:45: elige otra mesa u otra hora.") y
@@ -86,6 +102,11 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
 
 ### Corregido
 
+- Un texto más largo que su columna, un número que no cabe o una petición de más de 100 KB respondían "Ocurrió
+  un error en el servidor". Ahora explican qué pasó (400 o 413).
+- Si otro mesero pedía la cuenta de una comanda ajena con productos sin enviar, se le decía eso antes de
+  rechazarlo. Ahora la base revisa primero quién la pide.
+- "No existe ese mesa": cada registro que no existe se nombra con su artículo ("No existe esa mesa.").
 - Un precio escrito con coma decimal ("12,50") se guardaba como $1,250.00: ahora se rechaza y se pide como
   12.50. La coma solo separa miles ("1,250.50").
 - Un campo de números enteros aceptaba "1e1" (como 10), "4.0" o "+4".

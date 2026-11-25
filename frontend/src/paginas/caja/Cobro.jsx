@@ -115,7 +115,7 @@ function AbrirCaja({ alTerminar }) {
       <h2>Abrir caja</h2>
       <p className="tarjeta-sub">Cuenta el fondo con el que empiezas. Los pagos que registres entran a este corte hasta el corte Z.</p>
       <div className="rejilla-campos">
-        <Entrada etiqueta="Fondo inicial" value={f.valores.monto_apertura} onChange={f.campo('monto_apertura')} error={f.errores.monto_apertura} inputMode="decimal" placeholder="0.00" />
+        <Entrada etiqueta="Fondo inicial" value={f.valores.monto_apertura} maxLength={14} onChange={f.campo('monto_apertura')} error={f.errores.monto_apertura} inputMode="decimal" placeholder="0.00" />
         <Entrada etiqueta="Turno" value={f.valores.turno} onChange={f.campo('turno')} error={f.errores.turno} maxLength={30} placeholder="Ej. Vespertino" />
       </div>
       <Alerta>{f.error}</Alerta>
@@ -178,6 +178,7 @@ function Cuenta({ cuenta: t, alTerminar }) {
 }
 
 function RegistrarPago({ cuenta: t, hayCaja, alTerminar }) {
+  const { tienePermiso } = useSesion();
   const inicial = { metodo: 'efectivo', monto: t.falta, monto_recibido: '', referencia: '' };
   const f = useFormulario(inicial, (v) => api.post(`/caja/cuentas/${t.comanda_id}/pagos`, v), (r) => { f.setValores({ ...inicial, monto: r.ticket.falta }); alTerminar(r); });
   useEffect(() => { f.setValores({ ...inicial, monto: t.falta }); }, [t.comanda_id, t.falta]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -201,9 +202,9 @@ function RegistrarPago({ cuenta: t, hayCaja, alTerminar }) {
         </div>
       </div>
       <div className="rejilla-campos">
-        <Entrada etiqueta="Monto de este pago" value={v.monto} onChange={f.campo('monto')} error={f.errores.monto} inputMode="decimal" />
+        <Entrada etiqueta="Monto de este pago" value={v.monto} maxLength={14} onChange={f.campo('monto')} error={f.errores.monto} inputMode="decimal" />
         {v.metodo === 'efectivo'
-          ? <Entrada etiqueta="Monto recibido" value={v.monto_recibido} onChange={f.campo('monto_recibido')} error={f.errores.monto_recibido} inputMode="decimal" placeholder="$0.00" />
+          ? <Entrada etiqueta="Monto recibido" value={v.monto_recibido} maxLength={14} onChange={f.campo('monto_recibido')} error={f.errores.monto_recibido} inputMode="decimal" placeholder="$0.00" />
           : <Entrada etiqueta="Referencia" value={v.referencia} onChange={f.campo('referencia')} error={f.errores.referencia} maxLength={60} placeholder="Autorización de la terminal" />}
       </div>
       {cambio != null && (
@@ -212,6 +213,14 @@ function RegistrarPago({ cuenta: t, hayCaja, alTerminar }) {
         </div>
       )}
       <Alerta>{f.error}</Alerta>
+      {/* Revisión del 18 nov: el botón gris sin explicación parecía una falla */}
+      {!hayCaja && (
+        <Explicacion tono="ambar">
+          {tienePermiso('caja.corte')
+            ? 'Para registrar pagos, primero abre tu caja con «Abrir caja», arriba: cada quien cobra en su propia caja.'
+            : 'Para registrar pagos necesitas la caja abierta. La abre quien hace los cortes de caja.'}
+        </Explicacion>
+      )}
       <button className="boton boton-primario" disabled={f.enviando || !hayCaja}>{f.enviando ? 'Registrando…' : 'Registrar pago'}</button>
       <p className="texto-tenue">Para dividir la cuenta o pagar con dos métodos, registra varios pagos. Cuando los pagos cubren el total, la comanda {t.folio} se cierra, se genera el ticket y la Mesa {t.mesa} queda libre.</p>
       <button type="button" className="boton boton-secundario ancho" onClick={() => f.setValores({ ...inicial })}>Cancelar cobro</button>
@@ -238,7 +247,7 @@ function DialogoArqueo({ alCerrar }) {
             <dt>Transferencia</dt><dd>{dinero(k.transferencia)}</dd>
             <dt className="total">Debe haber en el cajón</dt><dd className="total">{dinero(k.efectivo_esperado)}</dd>
           </dl>
-          <Entrada etiqueta="Efectivo contado" value={contado} onChange={(e) => setContado(e.target.value)} inputMode="decimal" placeholder="$0.00" />
+          <Entrada etiqueta="Efectivo contado" value={contado} maxLength={14} onChange={(e) => setContado(e.target.value)} inputMode="decimal" placeholder="$0.00" />
           {diferencia != null && (
             <div className={`cambio${diferencia < 0 ? ' falta' : ''}`}><span>{diferencia === 0 ? 'Cuadra' : diferencia < 0 ? 'Falta' : 'Sobra'}</span><strong>{dinero(Math.abs(diferencia))}</strong></div>
           )}

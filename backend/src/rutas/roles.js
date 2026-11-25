@@ -7,7 +7,7 @@ import { idDeRuta } from '../validacion.js';
 const router = Router();
 router.use(autenticar());
 
-const id = (req) => idDeRuta(req.params.id, 'rol');
+const id = (req) => idDeRuta(req.params.id, 'ese rol');
 const yo = (req) => req.sesion.usuario.id;
 
 // Leer también lo necesita 02b: el selector de rol y "Lo que podrá hacer como…"

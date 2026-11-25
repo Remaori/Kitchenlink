@@ -32,6 +32,11 @@ function desdePostgres(err) {
     case '22007':
     case '22008':
       return new ErrorHttp(400, 'DATO_INVALIDO', 'Algún dato no tiene el formato correcto.');
+    // Por si un campo se escapó de la validación: más largo que su columna o un número que no cabe
+    case '22001':
+      return new ErrorHttp(400, 'DATO_MUY_LARGO', 'Algún dato es más largo de lo permitido.');
+    case '22003':
+      return new ErrorHttp(400, 'NUMERO_FUERA_DE_RANGO', 'Algún número está fuera del rango permitido.');
     // Dos personas cambiaban lo mismo y la base detuvo a una para no trabarse: no se guardó nada
     case '40P01':
     case '40001':
@@ -44,6 +49,7 @@ function desdePostgres(err) {
 export function manejadorErrores(err, req, res, _next) {
   let e = err instanceof ErrorHttp ? err : null;
   if (!e && err?.type === 'entity.parse.failed') e = new ErrorHttp(400, 'JSON_INVALIDO', 'El cuerpo de la petición no es JSON válido.');
+  if (!e && err?.type === 'entity.too.large') e = new ErrorHttp(413, 'PETICION_MUY_GRANDE', 'La petición es demasiado grande (máximo 100 KB).');
   if (!e && typeof err?.code === 'string') e = desdePostgres(err);
   if (!e) {
     console.error('[error]', req.method, req.originalUrl, err);

@@ -7,7 +7,9 @@
   "scripts": {
     "test": "playwright test",
     "reporte": "playwright show-report reporte",
-    "validacion": "playwright test --config validacion.config.js"
+    "validacion": "playwright test --config validacion.config.js",
+    "caja-negra": "playwright test --config caja-negra.config.js",
+    "caja-negra:ui": "playwright test --config caja-negra.config.js --ui"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0"

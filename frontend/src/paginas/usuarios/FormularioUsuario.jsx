@@ -114,7 +114,7 @@ export default function FormularioUsuario() {
                 <div className="rejilla-campos">
                   <Entrada etiqueta="Nombre completo" obligatorio value={form.nombre_completo} onChange={cambiar('nombre_completo')}
                     error={errores.nombre_completo} maxLength={120} autoFocus={nuevo} autoComplete="off" />
-                  <Entrada etiqueta="Teléfono" value={form.telefono} onChange={cambiar('telefono')} error={errores.telefono}
+                  <Entrada etiqueta="Teléfono" value={form.telefono} maxLength={20} onChange={cambiar('telefono')} error={errores.telefono}
                     icono={<Ic.IconoTelefono width={17} height={17} />} inputMode="tel" maxLength={20} autoComplete="off" />
                   <div className="ancho-completo">
                     <Entrada etiqueta="Correo electrónico (opcional)" type="email" placeholder="Ej. sofia@correo.com" value={form.correo}

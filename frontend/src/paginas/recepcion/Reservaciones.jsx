@@ -194,7 +194,7 @@ function FormularioReservacion({ fecha, configuracion: c, reservacion, alTermina
       <div className="rejilla-campos">
         <Entrada etiqueta="Fecha" type="date" value={v.fecha} onChange={f.campo('fecha')} error={f.errores.fecha} />
         <Entrada etiqueta="Hora" type="time" value={v.hora} onChange={f.campo('hora')} error={f.errores.hora} step={300} />
-        <Entrada etiqueta="Personas" type="number" min={1} max={30} value={v.numero_personas} onChange={f.campo('numero_personas')}
+        <Entrada etiqueta="Personas" type="number" min={1} max={30} value={v.numero_personas} onChange={(e) => f.campo('numero_personas')(e.target.value.slice(0, 3))}
           error={f.errores.numero_personas} icono={<Ic.IconoPersonas width={18} height={18} />} />
         <div className="campo-form">
           <label htmlFor="mesa-reservacion">Mesa</label>

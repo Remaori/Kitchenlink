@@ -113,9 +113,9 @@ export default function ListaEspera() {
                   <div className="agregar-espera-campos">
                     <Entrada etiqueta="Nombre" value={f.valores.nombre_cliente} onChange={f.campo('nombre_cliente')} error={f.errores.nombre_cliente}
                       placeholder="Nombre del cliente" maxLength={120} />
-                    <Entrada etiqueta="Personas" type="number" min={1} max={30} value={f.valores.numero_personas} onChange={f.campo('numero_personas')}
+                    <Entrada etiqueta="Personas" type="number" min={1} max={30} value={f.valores.numero_personas} onChange={(e) => f.campo('numero_personas')(e.target.value.slice(0, 3))}
                       error={f.errores.numero_personas} placeholder="0" icono={<Ic.IconoPersonas width={18} height={18} />} />
-                    <Entrada etiqueta="Teléfono (opcional)" value={f.valores.telefono} onChange={f.campo('telefono')} error={f.errores.telefono}
+                    <Entrada etiqueta="Teléfono (opcional)" value={f.valores.telefono} maxLength={20} onChange={f.campo('telefono')} error={f.errores.telefono}
                       placeholder="Para avisarle" inputMode="tel" icono={<Ic.IconoTelefono width={18} height={18} />} />
                     <button className="boton boton-primario compacto" disabled={f.enviando}><Ic.IconoMas width={17} height={17} />Agregar</button>
                   </div>
@@ -123,7 +123,7 @@ export default function ListaEspera() {
                     <Entrada etiqueta="Nota (opcional)" value={f.valores.nota} onChange={f.campo('nota')} error={f.errores.nota} maxLength={160}
                       placeholder="Ej. necesita mesa de 6, silla para bebé" />
                     <Entrada etiqueta="Espera estimada (min)" type="number" min={0} max={240} value={f.valores.espera_estimada_min}
-                      onChange={f.campo('espera_estimada_min')} error={f.errores.espera_estimada_min} placeholder="Ej. 20" />
+                      onChange={(e) => f.campo('espera_estimada_min')(e.target.value.slice(0, 3))} error={f.errores.espera_estimada_min} placeholder="Ej. 20" />
                   </div>
                   <Alerta>{f.error}</Alerta>
                 </form>

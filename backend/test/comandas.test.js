@@ -94,6 +94,9 @@ describe('05b · Capturar, enviar y pedir la cuenta', () => {
   test('otro mesero no trabaja una mesa que no es suya', async () => {
     const r = await luis.post(`/api/comandas/${await comandaId('C-1042')}/productos`).send({ producto_id: await productoId('Guacamole') }).expect(403);
     assert.equal(r.body.mensaje, 'Luis Mora no atiende la mesa 08 (es de Carlos Ruiz): no puede agregar productos. Para tomarla, Carlos Ruiz se la transfiere o lo hace el gerente.');
+    // Pedir la cuenta ajena: primero se revisa quién la pide; no se le cuenta que hay productos sin enviar
+    const c = await luis.post(`/api/comandas/${await comandaId('C-1042')}/pedir-cuenta`).expect(403);
+    assert.match(c.body.mensaje, /^Luis Mora no atiende la mesa 08 \(es de Carlos Ruiz\): no puede pedir la cuenta/);
   });
 
   test('"Nota": cantidad, tiempo y nota mientras está sin enviar; "Quitar" lo borra', async () => {

@@ -236,7 +236,7 @@ function DialogoCorteZ({ corte: k, alCerrar, alTerminar }) {
         <dt className="total">Efectivo esperado en el cajón</dt><dd className="total">{dinero(k.efectivo_esperado)}</dd>
       </dl>
       <form id="form-corte" onSubmit={f.guardar} className="formulario-corte" noValidate>
-        <Entrada etiqueta="Efectivo contado" obligatorio value={f.valores.efectivo_declarado} onChange={f.campo('efectivo_declarado')}
+        <Entrada etiqueta="Efectivo contado" obligatorio value={f.valores.efectivo_declarado} maxLength={14} onChange={f.campo('efectivo_declarado')}
           error={f.errores.efectivo_declarado} inputMode="decimal" placeholder="$0.00" autoFocus data-foco />
         <Entrada etiqueta="Observaciones" value={f.valores.observaciones} onChange={f.campo('observaciones')} error={f.errores.observaciones} maxLength={300} />
       </form>

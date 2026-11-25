@@ -18,6 +18,8 @@ backend/respaldos/
 e2e/reporte/
 e2e/resultados/
 e2e/resultados-validacion/
+e2e/resultados-caja-negra/
+e2e/evidencias-caja-negra/
 e2e/evidencias/
 
 # Certificados locales de HTTPS (mkcert)

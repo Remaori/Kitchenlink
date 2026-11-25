@@ -66,9 +66,9 @@ export default function CambiarContrasena() {
         </div>
 
         <div className="acceso-campos">
-          <CampoContrasena etiqueta="Nueva contraseña" value={nueva} autoFocus autoComplete="new-password"
+          <CampoContrasena etiqueta="Nueva contraseña" value={nueva} maxLength={72} autoFocus autoComplete="new-password"
             onChange={(e) => { setNueva(e.target.value); setError(null); }} />
-          <CampoContrasena etiqueta="Confirmar nueva contraseña" value={confirmacion} autoComplete="new-password"
+          <CampoContrasena etiqueta="Confirmar nueva contraseña" value={confirmacion} maxLength={72} autoComplete="new-password"
             onChange={(e) => { setConfirmacion(e.target.value); setError(null); }} />
         </div>
 

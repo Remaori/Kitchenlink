@@ -9,8 +9,8 @@ import { cambia, id, tiene, yo } from './ayudantes.js';
 const router = Router();
 router.use(autenticar());
 
-const categoria = id('categoría');
-const producto = id('producto');
+const categoria = id('esa categoría');
+const producto = id('ese producto');
 const administra = exigirPermiso('menu.administrar');
 
 router.get('/', exigirPermiso('menu.administrar', 'menu.asignar_86', 'comanda.abrir', 'produccion.ver'),

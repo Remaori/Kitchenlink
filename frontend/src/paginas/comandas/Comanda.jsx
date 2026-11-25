@@ -330,8 +330,8 @@ function DialogoCancelar({ comanda, linea, supervisa, alCerrar, alTerminar }) {
         {!supervisa && (
           <fieldset className="autoriza">
             <legend><Ic.IconoCandado width={16} height={16} />Autoriza el gerente</legend>
-            <Entrada etiqueta="Usuario" value={f.valores.usuario} onChange={f.campo('usuario')} autoComplete="off" />
-            <Entrada etiqueta="Contraseña" type="password" value={f.valores.contrasena} onChange={f.campo('contrasena')} autoComplete="new-password" />
+            <Entrada etiqueta="Usuario" value={f.valores.usuario} maxLength={40} onChange={f.campo('usuario')} autoComplete="off" />
+            <Entrada etiqueta="Contraseña" type="password" value={f.valores.contrasena} maxLength={72} onChange={f.campo('contrasena')} autoComplete="new-password" />
             {f.errores.autoriza && <p className="campo-error">{f.errores.autoriza}</p>}
           </fieldset>
         )}

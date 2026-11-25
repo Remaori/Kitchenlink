@@ -1175,16 +1175,16 @@ BEGIN
         CASE
             -- 05b · Pedir la cuenta: caja ya puede imprimir el pre-ticket
             WHEN OLD.estado = 'abierta' AND NEW.estado = 'por_cobrar' THEN
+                -- La pide su mesero (o el gerente). Va primero: a otro mesero no se le dice nada de la comanda
+                v_quien := COALESCE(NEW.cuenta_pedida_por_usuario_id, fn_usuario_actual());
+                IF v_quien IS NOT NULL AND v_quien <> NEW.mesero_usuario_id THEN
+                    PERFORM fn_exigir_mesero_de(OLD.id, v_quien, 'pedir la cuenta');
+                END IF;
                 IF EXISTS (SELECT 1 FROM detalle_comanda WHERE comanda_id = OLD.id AND estado = 'sin_enviar') THEN
                     RAISE EXCEPTION 'Hay productos sin enviar: envíalos o quítalos antes de pedir la cuenta.';
                 END IF;
                 IF NOT EXISTS (SELECT 1 FROM detalle_comanda WHERE comanda_id = OLD.id AND estado <> 'cancelado') THEN
                     RAISE EXCEPTION 'La comanda % no tiene productos que cobrar.', OLD.folio;
-                END IF;
-                -- La pide su mesero (o el gerente)
-                v_quien := COALESCE(NEW.cuenta_pedida_por_usuario_id, fn_usuario_actual());
-                IF v_quien IS NOT NULL AND v_quien <> NEW.mesero_usuario_id THEN
-                    PERFORM fn_exigir_mesero_de(OLD.id, v_quien, 'pedir la cuenta');
                 END IF;
                 NEW.cuenta_pedida_por_usuario_id := COALESCE(NEW.cuenta_pedida_por_usuario_id, NEW.mesero_usuario_id);
                 PERFORM fn_exigir_permiso(NEW.cuenta_pedida_por_usuario_id, 'comanda.pedir_cuenta', 'pedir la cuenta');
