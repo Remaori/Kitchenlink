@@ -11,7 +11,6 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import pg from 'pg';
 import { config } from '../../backend/src/config.js';
-import { TAREAS, fechaDeCorte } from '../../backend/src/cronograma.js';
 import { hoyReal } from '../../backend/src/reloj.js';
 import { BASE as BASE_DE_DATOS } from '../direcciones.js';
 import { ATAQUES, CASOS_DE_USO, TECNICAS } from './casos-de-uso.js';
@@ -23,6 +22,8 @@ const HISTORIAL = path.join(import.meta.dirname, 'historial.json');
 const CANAL = process.env.E2E_NAVEGADOR || 'msedge';
 
 // Usuarios de los datos de demostración con los que se ejecutan los casos (database/README.md)
+const AUTORES = ['Luis Antonio Sáenz Jiménez', 'Diego Jerónimo Benítez'];
+
 const USUARIOS = [
   ['lsaenz', 'Luis Sáenz Jiménez', 'Gerente', 'Activo'],
   ['alopez', 'Ana López', 'Hostess', 'Activo'],
@@ -47,7 +48,7 @@ export async function generarDocumento() {
   // El último resultado de cada caso, en orden de ID
   const porId = new Map(fs.readFileSync(RESULTADOS, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).map((r) => [r.id, r]));
   const resultados = [...porId.values()].sort((a, b) => a.id.localeCompare(b.id));
-  const revision = fechaDeCorte();
+  const revision = hoyReal();
   // Una corrida filtrada (--grep, un solo archivo) o el modo en vivo (--ui, solo para ver) no reemplazan el
   // documento entregable ni el historial
   const completa = !process.argv.some((a) => a.startsWith('--ui'))
@@ -56,7 +57,7 @@ export async function generarDocumento() {
   const totales = contar(resultados);
   const historial = actualizarHistorial({
     revision,
-    ejecutada: new Date().toISOString(),
+    ejecutada: fs.statSync(RESULTADOS).mtime.toISOString(), // cuándo terminaron las pruebas, aunque el PDF se arme después
     casos_de_uso: new Set(resultados.filter((r) => r.estado !== 'PENDIENTE' && r.cu.startsWith('CU-')).map((r) => r.cu)).size,
     ...totales,
   }, completa);
@@ -93,12 +94,11 @@ function contar(lista) {
 }
 
 // Una entrada por revisión. Se guarda solo la de una corrida completa y de una revisión que ya llegó
-// (un ensayo con FECHA_REVISION en el futuro aparece en su documento, pero no en el historial).
 function actualizarHistorial(entrada, completa) {
   const previo = fs.existsSync(HISTORIAL) ? JSON.parse(fs.readFileSync(HISTORIAL, 'utf8')) : [];
   const historial = [...previo.filter((h) => h.revision !== entrada.revision), entrada]
     .sort((a, b) => a.revision.localeCompare(b.revision));
-  if (completa && entrada.revision <= hoyReal()) fs.writeFileSync(HISTORIAL, `${JSON.stringify(historial, null, 2)}\n`);
+  if (completa) fs.writeFileSync(HISTORIAL, `${JSON.stringify(historial, null, 2)}\n`);
   return historial;
 }
 
@@ -136,7 +136,6 @@ const dia = (fecha, opciones) => new Intl.DateTimeFormat('es-MX', { timeZone: 'U
 const fechaLarga = (fecha) => dia(fecha, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const fechaCorta = (fecha) => dia(fecha, { day: 'numeric', month: 'short', year: 'numeric' });
 const ESTADO = { PASA: 'Pasa', FALLA: 'Falla', PENDIENTE: 'Pendiente' };
-const revisionDe = (cu) => TAREAS.find((t) => t.clave === cu.modulo);
 
 /** "" → (vacío), "   " → (solo espacios); el resto tal cual, con sus espacios */
 function valor(v) {
@@ -165,8 +164,20 @@ function documento({ resultados, revision, totales, historial, entorno }) {
 </head>
 <body>
 
-<!-- La portada se deja en blanco: se personaliza después -->
-<section class="portada"></section>
+<section class="portada">
+  <p class="portada-marca">KitchenLink</p>
+  <div>
+    <p class="portada-tipo">Documento técnico</p>
+    <h1>Pruebas de caja negra y de seguridad</h1>
+    <p class="portada-sub">Casos de prueba de los ${CASOS_DE_USO.length} casos de uso y pruebas de seguridad, con sus resultados y su evidencia</p>
+  </div>
+  <table class="portada-datos">
+    <tr><th>Sistema</th><td>KitchenLink · sistema de gestión de restaurante</td></tr>
+    <tr><th>Versión</th><td>${esc(entorno.app)}</td></tr>
+    <tr><th>Fecha</th><td>${fechaLarga(revision)}</td></tr>
+    <tr><th>Elaboraron</th><td>${AUTORES.map(esc).join('<br>')}</td></tr>
+  </table>
+</section>
 
 <section>
   <h2>Control de versiones</h2>
@@ -176,7 +187,7 @@ function documento({ resultados, revision, totales, historial, entorno }) {
       <td class="num">${h.casos_de_uso}</td><td class="num">${h.casos}</td><td class="num">${h.pasan}</td>
       <td class="num">${h.fallan}</td><td class="num">${h.pendientes}</td></tr>`).join('')}
   </table>
-  <p class="tenue">Cada revisión del cronograma (los miércoles) agrega los casos de uso que se liberan ese día; el documento
+  <p class="tenue">Cada revisión (los miércoles) agregó los casos de uso que se revisaron ese día; el documento
   se vuelve a generar completo con una corrida nueva de todos los casos.</p>
 
   <h2>Contenido</h2>
@@ -188,7 +199,7 @@ function documento({ resultados, revision, totales, historial, entorno }) {
     <li>Casos de prueba por caso de uso
       <ol>${conCasos.map((cu) => `<li><a href="#${cu.id}">${cu.id} · ${esc(cu.nombre)}</a></li>`).join('')}</ol>
     </li>
-    ${conAtaques.length ? `<li><a href="#seguridad">Pruebas de seguridad (con malicia)</a>
+    ${conAtaques.length ? `<li><a href="#seguridad">Pruebas de seguridad</a>
       <ol>${conAtaques.map((a) => `<li><a href="#${a.id}">${a.id} · ${esc(a.nombre)}</a></li>`).join('')}</ol>
     </li>` : ''}
     <li><a href="#cobertura">Matriz de cobertura</a></li>
@@ -202,20 +213,20 @@ function documento({ resultados, revision, totales, historial, entorno }) {
   Cada caso de prueba se diseñó a partir de las entradas del caso de uso (clases de equivalencia y valores límite) y de
   sus escenarios (principal, alternos y excepciones), y se ejecuta en la aplicación completa: navegador → aplicación
   compilada → API → PostgreSQL.</p>
-  <p>Además, la sección 6 intenta romper el sistema a propósito (<strong>pruebas con malicia</strong>): inyección SQL,
+  <p>Además, la sección 6 intenta romper el sistema a propósito (<strong>pruebas de seguridad</strong>): inyección SQL,
   código escondido en los textos, sesiones falsas, acciones sin permiso, datos de otra persona, datos enormes y fuerza
   bruta. Ahí se verifica que el sistema se defiende.</p>
-  <p>Esta revisión incluye los casos de uso que el cronograma del proyecto ya liberó al ${fechaLarga(revision)}:</p>
+  <p>Esta versión incluye los casos de uso revisados hasta el ${fechaLarga(revision)}:</p>
   <table>
     <tr><th>Caso de uso</th><th>Pantallas</th><th>Actores</th><th>Se revisó</th></tr>
     ${ejecutados.map((cu) => `<tr><td>${cu.id} · ${esc(cu.nombre)}</td><td>${esc(cu.pantallas)}</td><td>${esc(cu.actores)}</td>
-      <td>${revisionDe(cu)?.siempre ? 'desde el inicio' : fechaCorta(revisionDe(cu).revision)}</td></tr>`).join('')}
+      <td>${fechaCorta(cu.revision)}</td></tr>`).join('')}
   </table>
   ${pendientes.length ? `<p>Los casos de prueba de estos casos de uso ya están diseñados y se ejecutan en cuanto llega su revisión:</p>
   <table>
     <tr><th>Caso de uso</th><th>Pantallas</th><th>Se revisa</th><th>Casos diseñados</th></tr>
     ${pendientes.map((cu) => `<tr><td>${cu.id} · ${esc(cu.nombre)}</td><td>${esc(cu.pantallas)}</td>
-      <td>${fechaCorta(revisionDe(cu).revision)}</td><td class="num">${delCu(cu).length}</td></tr>`).join('')}
+      <td>${fechaCorta(cu.revision)}</td><td class="num">${delCu(cu).length}</td></tr>`).join('')}
   </table>` : ''}
 
   <h2 id="tecnicas">2. Técnicas de caja negra</h2>
@@ -230,7 +241,7 @@ function documento({ resultados, revision, totales, historial, entorno }) {
   <h2 id="entorno">3. Entorno, datos y procedimiento</h2>
   <table class="dos">
     <tr><th>Ejecución</th><td>${esc(ejecutada)} · automatizada con Playwright (un navegador real, como una persona: escribe, hace clic y espera el texto)</td></tr>
-    <tr><th>Fecha de corte del cronograma</th><td>${fechaLarga(revision)}</td></tr>
+    <tr><th>Fecha de la corrida</th><td>${fechaLarga(revision)}</td></tr>
     <tr><th>Versión de KitchenLink</th><td>${esc(entorno.app)} · commit ${esc(entorno.commit)}</td></tr>
     <tr><th>Sistema operativo</th><td>${esc(entorno.so)}</td></tr>
     <tr><th>Navegador</th><td>${esc(entorno.navegador)} · ventana de 1440 × 900</td></tr>
@@ -258,7 +269,7 @@ function documento({ resultados, revision, totales, historial, entorno }) {
     <tr><th>Caso de uso</th><th>Casos</th><th>Pasan</th><th>Fallan</th><th>Pendientes</th><th>Resultado</th></tr>
     ${conCasos.map((cu) => {
       const t = contar(delCu(cu));
-      const estado = t.pendientes === t.casos ? `Pendiente (${fechaCorta(revisionDe(cu).revision)})` : t.fallan ? 'Con fallas' : 'Pasa';
+      const estado = t.pendientes === t.casos ? `Pendiente (${fechaCorta(cu.revision)})` : t.fallan ? 'Con fallas' : 'Pasa';
       return `<tr><td>${cu.id} · ${esc(cu.nombre)}</td><td class="num">${t.casos}</td><td class="num">${t.pasan}</td>
         <td class="num">${t.fallan}</td><td class="num">${t.pendientes}</td>
         <td><span class="etiqueta ${t.fallan ? 'falla' : t.pendientes === t.casos ? 'pendiente' : 'pasa'}">${estado}</span></td></tr>`;
@@ -283,7 +294,7 @@ function documento({ resultados, revision, totales, historial, entorno }) {
 ${conCasos.map((cu) => seccion(cu, delCu(cu))).join('')}
 
 ${conAtaques.length ? `<section class="salto">
-  <h2 id="seguridad">6. Pruebas de seguridad (con malicia)</h2>
+  <h2 id="seguridad">6. Pruebas de seguridad</h2>
   <p>Estas pruebas no usan el sistema como se espera: intentan romperlo, como lo haría alguien con malas intenciones.
   Un caso <strong>pasa</strong> cuando el sistema se defiende: rechaza el ataque, no guarda nada indebido y sigue
   funcionando.</p>
@@ -329,8 +340,7 @@ function seccion(cu, lista) {
     <tr><th>Actores</th><td>${esc(cu.actores)}</td></tr>
     <tr><th>Pantallas</th><td>${esc(cu.pantallas)}</td></tr>
     <tr><th>Tarea del cronograma</th><td>${esc(cu.prueba)}</td></tr>
-    <tr><th>Revisión</th><td>${revisionDe(cu)?.siempre ? 'Desde el inicio del proyecto'
-      : `${fechaLarga(revisionDe(cu).revision)}${pendiente ? ' · <strong>todavía no se ejecuta</strong>' : ''}`}</td></tr>
+    <tr><th>Revisión</th><td>${fechaLarga(cu.revision)}${pendiente ? ' · <strong>todavía no se ejecuta</strong>' : ''}</td></tr>
   </table>
   ${filas.length ? `<h4>Clases de equivalencia y valores límite</h4>
   <table class="clases">
@@ -423,7 +433,14 @@ ol { margin: 0; padding-left: 14pt; }
 @page { size: Letter; margin: 16mm 18mm;
   @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 7pt Inter, Helvetica, sans-serif; color: #77778a; } }
 @page :first { @bottom-right { content: none; } }
-.portada { height: 1px; break-after: page; }
+.portada { height: 240mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; padding: 8mm 0 4mm; }
+.portada-marca { font-size: 13pt; font-weight: 700; color: #7c5cfc; letter-spacing: -0.01em; margin: 0; }
+.portada-tipo { font-size: 10pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #6b6b7e; margin: 0 0 8pt; }
+.portada h1 { font-size: 30pt; line-height: 1.15; margin: 0 0 12pt; padding-left: 14pt; border-left: 4pt solid #7c5cfc; }
+.portada-sub { font-size: 12pt; color: #4b4b5c; max-width: 130mm; margin: 0; }
+.portada-datos { width: auto; margin: 0; }
+.portada-datos th, .portada-datos td { border: 0; border-top: 0.6pt solid #e2e0ec; padding: 6pt 18pt 6pt 0; font-size: 10.5pt; background: none; vertical-align: top; }
+.portada-datos th { color: #6b6b7e; font-weight: 600; }
 .contenido li { margin: 2pt 0; }
 .ficha { margin: 12pt 0 16pt; break-inside: avoid; }
 .ficha .cabeza { display: flex; justify-content: space-between; align-items: center; gap: 8pt; background: #26263a; color: #fff;

@@ -1,6 +1,5 @@
-// Inicio provisional después de iniciar sesión: quién eres, qué puedes hacer
-// y si el servidor y la base responden. Los módulos se agregan en las
-// siguientes tareas del cronograma.
+// Inicio después de iniciar sesión: quién eres, qué puedes hacer y si el
+// servidor y la base responden.
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';

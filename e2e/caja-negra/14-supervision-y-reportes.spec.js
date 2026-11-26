@@ -1,6 +1,6 @@
 // CU-14 · Supervisión y reportes (10): resumen del día, ventas por hora y por producto, cancelaciones y rotación
-// Entradas: la fecha del reporte y el periodo de la gráfica (hoy, semana o mes).
-import { BASE, casos, como, p, valido, vio } from './comun.js';
+// Entradas: el periodo del reporte, del … al … (de 1 a 92 días). Un día: gráfica por hora; varios: por día.
+import { BASE, captura, casos, como, invalido, p, valido, vio } from './comun.js';
 
 const caso = casos('CU-14');
 const tarjeta = (titulo) => p.locator('section.tarjeta').filter({ has: p.getByRole('heading', { name: titulo }) });
@@ -17,8 +17,8 @@ async function reportes(usuario = 'lsaenz') {
 caso({
   id: 'CN-14-01', tecnica: 'Escenario principal', titulo: 'El resumen del día',
   actor: 'Gerente (lsaenz)',
-  entradas: [valido('Fecha', '2026-09-22', 'Un día con operación (hoy)')],
-  pasos: ['Supervisión y reportes'],
+  entradas: [valido('Desde', '2026-09-22', 'Un día con operación (hoy)'), valido('Hasta', '2026-09-22', 'El mismo día')],
+  pasos: ['Supervisión y reportes (el periodo empieza en hoy)'],
   esperado: 'Ventas del día, comensales atendidos, ticket promedio, rotación de mesas y cancelaciones, cada uno comparado contra el día anterior.',
 }, async () => {
   await reportes();
@@ -67,12 +67,13 @@ caso({
 caso({
   id: 'CN-14-05', tecnica: 'Clase válida', titulo: 'Un día sin operación',
   actor: 'Gerente (lsaenz)',
-  entradas: [valido('Fecha', '2026-09-01', 'Un día sin ventas ni cancelaciones')],
-  pasos: ['Supervisión y reportes', 'Elegir el 1 de septiembre'],
+  entradas: [valido('Desde', '2026-09-01', 'Un día sin ventas ni cancelaciones'), valido('Hasta', '2026-09-01', 'El mismo día')],
+  pasos: ['Supervisión y reportes', 'Desde y hasta el 1 de septiembre'],
   esperado: '"Todavía no hay ventas este día.", "Sin cancelaciones este día." y "Ninguna mesa ha terminado un servicio este día."',
 }, async () => {
   await reportes();
-  await p.getByLabel('Fecha').fill('2026-09-01');
+  await p.getByLabel('Desde').fill('2026-09-01');
+  await p.getByLabel('Hasta').fill('2026-09-01');
   const mensajes = [
     await vio('Todavía no hay ventas este día.'),
     await vio('Sin cancelaciones este día.'),
@@ -82,22 +83,23 @@ caso({
 });
 
 caso({
-  id: 'CN-14-06', tecnica: 'Clase válida', titulo: 'La gráfica por hora, por semana y por mes',
+  id: 'CN-14-06', tecnica: 'Escenario alterno', titulo: 'El reporte entre dos fechas: una semana',
   actor: 'Gerente (lsaenz)',
-  entradas: [valido('Periodo', 'Hoy', 'Ventas por hora'), valido('Periodo', 'Semana', 'Ventas por día'), valido('Periodo', 'Mes', 'Ventas por día')],
-  pasos: ['Supervisión y reportes → periodo "Semana"', 'Periodo "Mes"', 'Periodo "Hoy"'],
-  esperado: 'Con Hoy la gráfica es "Ventas por hora"; con Semana y Mes, "Ventas por día" (los 7 días o desde el 1 del mes).',
+  entradas: [valido('Desde', '2026-09-16', 'Inicio del periodo'), valido('Hasta', '2026-09-22', 'Fin del periodo (7 días)')],
+  pasos: ['Supervisión y reportes', 'Desde el 16 de septiembre', 'Hasta el 22 de septiembre'],
+  esperado: 'El reporte cubre los 7 días: "Ventas del periodo", comparado contra los 7 días anteriores; la gráfica es "Ventas por día", una barra por día (de "mié 16" a "mar 22"), con el total y el promedio diario.',
 }, async () => {
   await reportes();
-  const periodo = (n) => p.getByRole('group', { name: 'Periodo' }).getByRole('button', { name: n, exact: true });
-  const vistos = [];
-  for (const n of ['Semana', 'Mes', 'Hoy']) {
-    await periodo(n).click();
-    const titulo = n === 'Hoy' ? 'Ventas por hora' : 'Ventas por día';
-    await p.getByRole('heading', { name: titulo }).waitFor();
-    vistos.push(`${n}: "${titulo}"`);
-  }
-  return vistos.join(' · ');
+  await p.getByLabel('Desde').fill('2026-09-16');
+  await p.getByLabel('Hasta').fill('2026-09-22');
+  await p.getByRole('heading', { name: 'Ventas por día' }).waitFor();
+  const grafica = tarjeta('Ventas por día');
+  const barras = await grafica.locator('.columna').count();
+  const etiquetas = (await grafica.locator('.columnas-etiquetas span').allInnerTexts()).filter(Boolean);
+  const resumen = await vio(/^Total \$/, grafica);
+  const comparacion = await vio(/vs\. los 7 días anteriores$|Sin datos del periodo anterior/, p.locator('.indicador', { has: p.getByText('Ventas del periodo', { exact: true }) }));
+  if (barras !== 7) throw new Error(`${barras} barras`);
+  return `${barras} barras (${etiquetas[0]} a ${etiquetas.at(-1)}); "${resumen}"; Ventas del periodo: ${await indicador('Ventas del periodo')} (${comparacion})`;
 });
 
 caso({
@@ -109,4 +111,20 @@ caso({
   await como('lmora');
   await p.goto(`${BASE}/reportes`);
   return `/reportes muestra "${await vio('Sin acceso')}"`;
+});
+
+caso({
+  id: 'CN-14-08', tecnica: 'Valor límite', titulo: 'Un periodo de 92 días y uno de 93',
+  actor: 'Gerente (lsaenz)',
+  entradas: [invalido('Desde', '2026-06-22', 'A 93 días del 22 de septiembre: uno más que el máximo'), valido('Desde', '2026-06-23', 'A 92 días: el máximo')],
+  pasos: ['Supervisión y reportes, hasta el 22 de septiembre', 'Desde el 22 de junio', 'Desde el 23 de junio'],
+  esperado: 'Con 93 días: "Elige un periodo de hasta 92 días."; con 92, el reporte se muestra por día.',
+}, async () => {
+  await reportes();
+  await p.getByLabel('Desde').fill('2026-06-22');
+  const mensaje = await vio('Elige un periodo de hasta 92 días.');
+  await captura('CN-14-08');
+  await p.getByLabel('Desde').fill('2026-06-23');
+  await p.getByText(/· 92 días$/).waitFor();
+  return `93 días: "${mensaje}" · 92 días: "${await vio(/^Resumen operativo/)}"`;
 });

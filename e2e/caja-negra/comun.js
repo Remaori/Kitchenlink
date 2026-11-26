@@ -2,11 +2,9 @@
 // (técnica, datos de entrada válidos o inválidos a propósito, pasos y resultado esperado) y una
 // función que lo ejecuta en la ventana como una persona y regresa lo obtenido. Al terminar cada caso
 // quedan su captura (CN-xx-yy.jpg) y su resultado (resultados.jsonl) en e2e/evidencias-caja-negra/.
-// Un caso de uso que todavía no se revisa según el cronograma queda Pendiente y no se ejecuta.
 import fs from 'node:fs';
 import path from 'node:path';
 import { request, test } from '@playwright/test';
-import { habilitado } from '../../backend/src/cronograma.js';
 import { BASE, entrar, p, usar } from '../validacion/comun.js';
 import { ATAQUES, CASOS_DE_USO } from './casos-de-uso.js';
 
@@ -25,7 +23,7 @@ let quien = null; // usuario con la sesión abierta en la ventana
 
 /** Registra los casos de un caso de uso (CU-xx) o de un tipo de ataque (SEG-xx); devuelve `caso(datos, fn)` */
 export function casos(cu) {
-  const { modulo } = [...CASOS_DE_USO, ...ATAQUES].find((c) => c.id === cu);
+  if (![...CASOS_DE_USO, ...ATAQUES].some((c) => c.id === cu)) throw new Error(`No existe ${cu} en casos-de-uso.js`);
   test.beforeAll(async ({ browser }) => {
     usar(await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'es-MX' }));
     quien = null;
@@ -35,10 +33,6 @@ export function casos(cu) {
   return function caso(datos, fn) {
     test(`${datos.id} · ${datos.titulo}`, async () => {
       const registro = { cu, entradas: [], ...datos };
-      if (!habilitado(modulo)) {
-        anotar({ ...registro, estado: 'PENDIENTE' });
-        test.skip(true, `${cu} todavía no se revisa según el cronograma`);
-      }
       const inicio = Date.now();
       try {
         const obtenido = await fn();

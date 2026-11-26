@@ -169,14 +169,17 @@ describe('08 · Historial de ventas y corte Z', () => {
 });
 
 describe('10 · Supervisión y reportes', () => {
+  const DIA = '/api/reportes?desde=2026-09-22&hasta=2026-09-22';
+
   test('indicadores del día y comparación con ayer', async () => {
-    const r = (await gerente.get('/api/reportes?fecha=2026-09-22').expect(200)).body;
-    assert.deepEqual([r.hoy.ventas, r.hoy.tickets, r.hoy.comensales, r.hoy.ticket_promedio], ['1711.00', 3, 11, '570.33']);
-    assert.equal(r.ayer.tickets, 0);
+    const r = (await gerente.get(DIA).expect(200)).body;
+    assert.deepEqual([r.desde, r.hasta, r.dias, r.por], ['2026-09-22', '2026-09-22', 1, 'hora']);
+    assert.deepEqual([r.resumen.ventas, r.resumen.tickets, r.resumen.comensales, r.resumen.ticket_promedio], ['1711.00', 3, 11, '570.33']);
+    assert.deepEqual([r.anterior.desde, r.anterior.hasta, r.anterior.tickets], ['2026-09-21', '2026-09-21', 0]);
   });
 
   test('ventas por hora de 12 a 23 h, top de productos y rotación con su nivel', async () => {
-    const r = (await gerente.get('/api/reportes?fecha=2026-09-22').expect(200)).body;
+    const r = (await gerente.get(DIA).expect(200)).body;
     assert.deepEqual(r.ventas.map((b) => b.etiqueta), [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]);
     assert.equal(r.ventas.find((b) => b.etiqueta === 18).ventas, '313.20');
     assert.equal(r.ventas.find((b) => b.etiqueta === 19).ventas, '1397.80');
@@ -184,17 +187,31 @@ describe('10 · Supervisión y reportes', () => {
     assert.deepEqual(r.rotacion.find((x) => x.mesa === '06'), { mesa: '06', servicios: 1, minutos_promedio: 70, nivel: 'Alto' });
   });
 
-  test('periodo semana y mes: una barra por día', async () => {
-    const s = (await gerente.get('/api/reportes?fecha=2026-09-22&periodo=semana').expect(200)).body;
-    assert.equal(s.ventas.length, 7);
-    assert.equal(s.ventas.at(-1).etiqueta, '2026-09-22');
-    const m = (await gerente.get('/api/reportes?fecha=2026-09-22&periodo=mes').expect(200)).body;
-    assert.equal(m.ventas.length, 22);
+  test('entre dos fechas (BETWEEN): una barra por día, suma los días y se compara con el periodo anterior del mismo largo', async () => {
+    const d = (await gerente.get(DIA).expect(200)).body;
+    const s = (await gerente.get('/api/reportes?desde=2026-09-16&hasta=2026-09-22').expect(200)).body;
+    assert.deepEqual([s.dias, s.por, s.ventas.length, s.ventas[0].etiqueta, s.ventas.at(-1).etiqueta], [7, 'dia', 7, '2026-09-16', '2026-09-22']);
+    assert.deepEqual([s.anterior.desde, s.anterior.hasta], ['2026-09-09', '2026-09-15']);
+    // Solo el 22 tuvo servicio: la semana suma lo mismo que ese día
+    assert.deepEqual([s.resumen.ventas, s.resumen.tickets, s.ventas.at(-1).ventas], [d.resumen.ventas, d.resumen.tickets, d.resumen.ventas]);
+    // Rotación por día: servicios ÷ mesas activas ÷ días del periodo
+    const [{ mesas }] = await bd('SELECT COUNT(*)::int AS mesas FROM mesa WHERE activo');
+    assert.equal(s.resumen.rotacion_veces, (s.resumen.tickets / mesas / 7).toFixed(1));
   });
 
-  test('solo «Consultar reportes»', async () => {
+  test('un periodo al revés, de más de 92 días o con una fecha que no existe: 400', async () => {
+    const r = await gerente.get('/api/reportes?desde=2026-09-22&hasta=2026-09-21').expect(400);
+    assert.equal(r.body.mensaje, 'La fecha final no puede ser antes de la inicial.');
+    assert.equal((await gerente.get('/api/reportes?desde=2026-06-21&hasta=2026-09-21').expect(400)).body.mensaje, 'Elige un periodo de hasta 92 días.');
+    await gerente.get('/api/reportes?desde=2026-06-22&hasta=2026-09-21').expect(200); // 92 días: el límite
+    await gerente.get('/api/reportes?desde=2026-02-31').expect(400);
+  });
+
+  test('solo «Consultar reportes»; el CSV lleva el periodo', async () => {
     await cajera.get('/api/reportes').expect(403);
-    const r = await gerente.get('/api/reportes/exportar?fecha=2026-09-22').expect(200);
+    const r = await gerente.get('/api/reportes/exportar?desde=2026-09-16&hasta=2026-09-22').expect(200);
+    assert.match(r.headers['content-disposition'], /reporte-2026-09-16_a_2026-09-22\.csv/);
+    assert.match(r.text, /Reporte del periodo,2026-09-16,2026-09-22/);
     assert.match(r.text, /Ventas,1711\.00/);
   });
 });

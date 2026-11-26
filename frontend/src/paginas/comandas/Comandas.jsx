@@ -15,10 +15,9 @@ import { SelectorFecha } from '../recepcion/Reservaciones.jsx';
 import { useRecientes } from '../../usos.js';
 
 export default function Comandas({ caja = false }) {
-  const { tienePermiso, moduloVisible } = useSesion();
+  const { tienePermiso } = useSesion();
   const navegar = useNavigate();
   const t = useAhora();
-  const historial = moduloVisible('historial_comandas');
   const [vista, setVista] = useState('activas');
   const [fecha, setFecha] = useState(() => diaISO(ahora()));
   const [datos, setDatos] = useState(null);
@@ -45,7 +44,7 @@ export default function Comandas({ caja = false }) {
         {vista === 'historial' && <SelectorFecha valor={fecha} alCambiar={setFecha} />}
       </Encabezado>
       <div className="contenido">
-        {!caja && historial && (
+        {!caja && (
           <Pestanas valor={vista} alCambiar={setVista} opciones={[['activas', 'Abiertas'], ['historial', 'Historial del día']]} />
         )}
         <Alerta>{error}</Alerta>

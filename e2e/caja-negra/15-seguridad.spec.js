@@ -1,4 +1,4 @@
-// Pruebas de seguridad ("con malicia"): en lugar de usar el sistema como se espera, se intenta romperlo.
+// Pruebas de seguridad: en lugar de usar el sistema como se espera, se intenta romperlo.
 // La mayoría manda la petición directo a la API, sin la pantalla, como lo haría un atacante; su evidencia es
 // la petición y la respuesta. Van al final de la corrida para no cambiar los datos de los casos de uso, y la
 // fuerza bruta al último porque deja a un usuario bloqueado 15 minutos (no aruiz: CN-01-07 ya lo bloquea).

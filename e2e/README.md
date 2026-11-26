@@ -62,13 +62,11 @@ equivalencia y una ficha por caso con su captura; luego las pruebas de seguridad
 - **Escribir de más.** Un caso de valor límite teclea más caracteres de los permitidos (`escribirDeMas` en
   `caja-negra/comun.js`) y revisa que el campo se detenga en su máximo: inicio de sesión, roles, usuarios, productos,
   mesas, reservaciones, lista de espera y pagos.
-- **Pruebas de seguridad ("con malicia").** Los tipos de ataque están en `ATAQUES` (`caja-negra/casos-de-uso.js`)
+- **Pruebas de seguridad.** Los tipos de ataque están en `ATAQUES` (`caja-negra/casos-de-uso.js`)
   y sus casos (CS-xx-yy) en `15-seguridad.spec.js`. Casi todos mandan la petición directo a la API, sin la
   pantalla (`clienteApi` y `pedir`), y `mostrarPeticiones` deja como captura la petición y la respuesta. Van al
   final para no cambiar los datos de los casos de uso; la fuerza bruta, al último (deja a `dbenitez` bloqueado
   15 minutos en esa API de pruebas).
-- **Se actualiza con cada revisión.** Los casos de uso que todavía no se revisan salen como Pendientes, con sus
-  casos ya diseñados.
 - **Control de versiones.** Una corrida completa (no la del modo en vivo, que es solo para ver) reemplaza
   `docs/PRUEBAS_CAJA_NEGRA.pdf` y anota su revisión en `caja-negra/historial.json`. Una corrida de un solo archivo
   o con `--grep` deja el PDF en `evidencias-caja-negra/` y no toca el de `docs/`.

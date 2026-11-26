@@ -69,9 +69,9 @@ internet.
 
 **Supervisión**
 
-- **Reportes:** ventas del día, comensales, ticket promedio, rotación de mesas y cancelaciones contra ayer;
-  ventas por hora o por día, los 5 productos más vendidos, quién canceló qué y cuánto tarda cada mesa. Se
-  exportan a CSV.
+- **Reportes de un periodo** (desde … hasta …): ventas, comensales, ticket promedio, rotación de mesas y
+  cancelaciones contra el periodo anterior; ventas por hora (un día) o por día, los 5 productos más vendidos,
+  quién canceló qué y cuánto tarda cada mesa. Se exportan a CSV.
 
 **Modelo de datos**
 
@@ -161,7 +161,7 @@ Los demás usuarios están en [database/README.md](database/README.md). Para una
 
 ## Pruebas
 
-- `npm test`: 188 pruebas automáticas (node:test + supertest) sobre una base aparte. Cubren la conexión y los
+- `npm test`: 186 pruebas automáticas (node:test + supertest) sobre una base aparte. Cubren la conexión y los
   permisos mínimos, el inicio de sesión y las sesiones, los roles y los usuarios, el menú, las mesas, las
   reservaciones y la lista de espera, las comandas y el panel de cocina y barra, incluidas peticiones que
   llegan al mismo tiempo, el reloj de demostración y el tiempo real.
@@ -173,7 +173,7 @@ Los demás usuarios están en [database/README.md](database/README.md). Para una
   límite, escenarios y excepciones), con los datos que se ingresan, los inválidos a propósito marcados, y las
   pruebas de seguridad (inyección SQL, código en los textos, sesiones falsas, permisos, datos ajenos, datos
   enormes y fuerza bruta). Al terminar arma [docs/PRUEBAS_CAJA_NEGRA.pdf](docs/PRUEBAS_CAJA_NEGRA.pdf), que crece
-  con cada revisión del cronograma. `npm run e2e:caja-negra:ui` las muestra en vivo.
+  con cada versión. `npm run e2e:caja-negra:ui` las muestra en vivo.
 - Resultados con capturas: [docs/PRUEBA_TEMPRANA_VALIDACION.md](docs/PRUEBA_TEMPRANA_VALIDACION.md) (inicio
   de sesión y roles) y [docs/PRUEBAS_DE_VALIDACION.md](docs/PRUEBAS_DE_VALIDACION.md) (menú, mesas,
   recepción y operaciones de mesas).

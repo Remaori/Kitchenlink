@@ -4,11 +4,12 @@ Tarea del cronograma: **Codificación de Supervisión y reportes** (24–25 nov 
 beta). Permiso: «Consultar reportes».
 
 ```
-10 Supervisión y reportes ── Periodo (Hoy, 22 sep / otra fecha) · Exportar reporte (CSV)
-   ├─ Ventas del día · Comensales · Ticket promedio · Rotación de mesas · Cancelaciones (con "vs. ayer")
-   ├─ Ventas por hora (Hoy: 12 a 23 h) · por día (Semana · Mes) ── pasar el cursor: detalle · "Ver como tabla"
-   ├─ Ventas por producto ── top 5 del día
-   ├─ Reporte de cancelaciones ── producto, mesa, motivo, quién pidió y quién autorizó, monto, hora
+10 Supervisión y reportes ── Periodo: Desde · Hasta (de 1 a 92 días) · Exportar reporte (CSV)
+   ├─ Ventas · Comensales · Ticket promedio · Rotación de mesas · Cancelaciones (contra el periodo anterior)
+   ├─ Ventas por hora (un día: 12 a 23 h) · por día (varios días: total, promedio diario y su línea)
+   │     pasar el cursor o el foco: detalle · "Ver como tabla"
+   ├─ Ventas por producto ── top 5 del periodo
+   ├─ Reporte de cancelaciones ── producto, mesa, motivo, quién pidió y quién autorizó, monto, cuándo
    └─ Tiempo de rotación de mesas ── promedio por mesa: Óptimo · Alto · Crítico
 ```
 
@@ -16,8 +17,8 @@ beta). Permiso: «Consultar reportes».
 
 | Método y ruta | Qué hace |
 |---|---|
-| `GET /api/reportes?fecha=AAAA-MM-DD&periodo=dia\|semana\|mes` | Indicadores de hoy y ayer, barras, top 5, cancelaciones y rotación |
-| `GET /api/reportes/exportar?fecha=` | El mismo reporte en CSV |
+| `GET /api/reportes?desde=AAAA-MM-DD&hasta=AAAA-MM-DD` | Indicadores del periodo y del anterior, barras, top 5, cancelaciones y rotación. Sin fechas: hoy |
+| `GET /api/reportes/exportar?desde=&hasta=` | El mismo reporte en CSV (`reporte-2026-09-16_a_2026-09-22.csv`) |
 
 ## Decisiones (y por qué)
 
@@ -31,10 +32,18 @@ beta). Permiso: «Consultar reportes».
 redondeada, la más alta con su valor, detalle al pasar el cursor y una vista en tabla. Sin librerías
 externas (la app funciona sin internet).
 
-**"vs. ayer"** compara con el día anterior; si ayer no hubo servicio dice "Sin datos de ayer".
+**Entre dos fechas** (`BETWEEN`, revisión del 25 nov): el reporte suma los días de las vistas entre `desde` y
+`hasta`, así que sirve para una semana, un fin de semana o una catorcena. Un día se grafica por hora y varios días
+por día, con el nombre del día ("mié 16") para distinguir entre semana y fin de semana. Hasta 92 días: con más,
+las barras por día ya no se leen y conviene pedirlo por partes. La rotación de un periodo es por día (servicios ÷
+mesas activas ÷ días).
+
+**"vs. ayer" o "vs. los N días anteriores"**: compara con el periodo anterior del mismo largo; si no hubo servicio,
+dice "Sin datos de ayer" o "Sin datos del periodo anterior".
 
 ## Pruebas automáticas (`npm test`)
 
-En `backend/test/caja.test.js` (grupo "10 · Supervisión y reportes") — 4 pruebas: indicadores del día y de
-ayer, ventas por hora de 12 a 23 h, top de productos y rotación con su nivel, periodo semana y mes, permisos
-y exportar.
+En `backend/test/caja.test.js` (grupo "10 · Supervisión y reportes") — 5 pruebas: indicadores del día y de
+ayer, ventas por hora de 12 a 23 h, top de productos y rotación con su nivel, un periodo entre dos fechas (una
+barra por día, la suma y el periodo anterior), los límites (al revés, 93 días, una fecha que no existe), permisos
+y el CSV con su periodo.

@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api.js';
-import { useSesion } from '../../sesion/ContextoSesion.jsx';
 import { useCambios } from '../../tiempoReal.js';
 import { contar, dinero, dineroCorto, hora, sinAcentos } from '../../formato.js';
 import { AvisoExito } from '../../componentes/Pagina.jsx';
@@ -28,7 +27,6 @@ const ESTADO = {
 export default function Comanda() {
   const { id } = useParams();
   const navegar = useNavigate();
-  const { moduloVisible } = useSesion();
   const [datos, setDatos] = useState(null);
   const [menu, setMenu] = useState(null);
   const [error, setError] = useState(null);
@@ -88,11 +86,11 @@ export default function Comanda() {
         </div>
         <div className="encabezado-acciones">
           <Insignia tono={tonoEstado} className="grande">{textoEstado}</Insignia>
-          {trabaja && moduloVisible('operaciones_mesas') && (
+          {trabaja && (
             <button className="boton boton-secundario" onClick={() => api.get('/mesas').then((m) => setDialogo({ tipo: 'mesa', mesas: m.mesas }))}>
               <Ic.IconoIntercambio width={17} height={17} />Cambiar mesa</button>
           )}
-          {trabaja && moduloVisible('operaciones_mesas') && (
+          {trabaja && (
             <button className="boton boton-secundario" onClick={() => setDialogo({ tipo: 'personas' })}><Ic.IconoPersonas width={17} height={17} />Personas</button>
           )}
           {(trabaja || puede.supervisar) && ['abierta', 'por_cobrar'].includes(c.estado) && (

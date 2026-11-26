@@ -6,11 +6,6 @@
 import { defineConfig } from '@playwright/test';
 import base from './playwright.config.js';
 
-// Lo que se ve en el menú lo decide backend/.env (FECHA_REVISION), no "todo el cronograma"
-const [api, web] = base.webServer;
-const envApi = { ...api.env };
-delete envApi.FECHA_REVISION;
-
 export default defineConfig({
   ...base,
   testDir: './validacion',
@@ -22,5 +17,4 @@ export default defineConfig({
     headless: process.env.E2E_OCULTO === '1',
     launchOptions: { slowMo: Number(process.env.E2E_LENTO ?? 450) },
   },
-  webServer: [{ ...api, env: envApi }, web],
 });

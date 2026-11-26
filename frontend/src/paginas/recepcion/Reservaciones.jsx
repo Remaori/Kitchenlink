@@ -23,14 +23,14 @@ export function PestanasRecepcion({ reservaciones, espera }) {
   );
 }
 
-/** Botón "Hoy, 22 sep" que abre el calendario */
-export function SelectorFecha({ valor, alCambiar }) {
+/** Botón "Hoy, 22 sep" que abre el calendario. Con `etiqueta` ("Desde"), el botón dice "Desde 22 sep" */
+export function SelectorFecha({ valor, alCambiar, etiqueta }) {
   const esHoy = valor === diaISO(ahora());
   const f = new Date(`${valor}T12:00:00`);
   return (
     <label className="boton boton-secundario selector-fecha">
-      <Ic.IconoCalendario width={17} height={17} />{esHoy ? `Hoy, ${fechaCorta(f)}` : fechaCorta(f)}
-      <input type="date" value={valor} onChange={(e) => e.target.value && alCambiar(e.target.value)} aria-label="Fecha" />
+      <Ic.IconoCalendario width={17} height={17} />{etiqueta ? `${etiqueta} ${fechaCorta(f)}` : esHoy ? `Hoy, ${fechaCorta(f)}` : fechaCorta(f)}
+      <input type="date" value={valor} onChange={(e) => e.target.value && alCambiar(e.target.value)} aria-label={etiqueta ?? 'Fecha'} />
     </label>
   );
 }

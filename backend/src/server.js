@@ -4,7 +4,6 @@ import { config, validarConfig } from './config.js';
 import { crearApp } from './app.js';
 import { pool } from './db.js';
 import { ahora } from './reloj.js';
-import { fechaDeCorte, habilitado, modulosHabilitados } from './cronograma.js';
 import { iniciarTiempoReal, cerrarTiempoReal } from './tiempoReal.js';
 import { revisarReservaciones } from './servicios/recepcion.js';
 
@@ -24,7 +23,6 @@ iniciarTiempoReal(servidor);
 servidor.listen(config.puerto, host, async () => {
   console.log(`KitchenLink API en http://${host}:${config.puerto}  (entorno: ${config.entorno})`);
   if (config.reloj) console.log(`Reloj de demostración: la aplicación arrancó el ${ahora().toLocaleString('es-MX', { timeZone: config.zonaHoraria })}`);
-  console.log(`Cronograma al ${fechaDeCorte()}: ${modulosHabilitados().join(', ')}`);
   try {
     const { rows: [r] } = await pool.query('SELECT current_database() AS base, current_user AS usuario');
     console.log(`Base de datos: ${r.base} como ${r.usuario} ✓`);
@@ -35,9 +33,8 @@ servidor.listen(config.puerto, host, async () => {
 
 // 03a · "Si el cliente no llega dentro de la tolerancia, cambia sola a No se
 // presentó" y "la mesa se aparta 30 min antes": la base lo hace con
-// fn_revisar_reservaciones(); aquí se llama cada minuto. Antes de la revisión de
-// Reservaciones en el cronograma el módulo no existe, así que tampoco se llama.
-const revisar = () => (habilitado('recepcion') ? revisarReservaciones() : Promise.resolve());
+// fn_revisar_reservaciones(); aquí se llama cada minuto.
+const revisar = () => revisarReservaciones();
 const cadaMinuto = setInterval(() => {
   revisar().catch((e) => console.error('[reservaciones]', e.message));
 }, 60_000);

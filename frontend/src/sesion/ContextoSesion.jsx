@@ -48,8 +48,6 @@ export function ProveedorSesion({ children }) {
   const valor = useMemo(() => ({
     ...estado,
     tienePermiso: (clave) => !!estado.datos?.permisos.some((p) => p.clave === clave),
-    // Módulos del cronograma que ya se revisaron (interruptor por fecha del servidor)
-    moduloVisible: (clave) => !!estado.datos?.modulos?.includes(clave),
     iniciarSesion, cambiarContrasena, cerrarSesion, refrescar,
   }), [estado, iniciarSesion, cambiarContrasena, cerrarSesion, refrescar]);
 

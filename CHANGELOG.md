@@ -6,6 +6,21 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
 
 ## [Sin publicar]
 
+### Cambiado
+
+- **Reportes entre dos fechas** (revisión del 25 nov): en lugar de Hoy, Semana y Mes, el reporte se pide "Desde …
+  Hasta …" (de 1 a 92 días) y la base lo consulta con `BETWEEN`: sirve para una semana, un fin de semana o una
+  catorcena. Todo el reporte usa el periodo (indicadores, gráfica, productos, cancelaciones y rotación) y se compara
+  contra el periodo anterior del mismo largo; un solo día se sigue comparando contra ayer. El CSV lleva el periodo.
+- **La gráfica de ventas:** un día va por hora y varios días por día, con el nombre del día ("mié 16") para
+  distinguir entre semana y fin de semana; el subtítulo da el total y el promedio diario, y una línea discreta marca
+  ese promedio. Sin ventas dice "Sin ventas en este periodo", y al cambiar de fechas no parpadea.
+- **Documento de pruebas:** portada de documento técnico, con los autores, y la hora real de la corrida.
+
+### Corregido
+
+- Las barras de la gráfica de ventas no nacían en el $0: una clase `.columna` de administración las levantaba.
+
 ## [1.0.0-beta.1] · 2026-11-25
 
 Hito «Software en beta»: los 14 casos de uso del diseño están liberados.

@@ -19,10 +19,19 @@
   },
   {
     "revision": "2026-11-25",
-    "ejecutada": "2026-11-25T19:08:50.060Z",
+    "ejecutada": "2026-11-25T19:08:49.724Z",
     "casos_de_uso": 14,
     "casos": 158,
     "pasan": 158,
+    "fallan": 0,
+    "pendientes": 0
+  },
+  {
+    "revision": "2026-11-26",
+    "ejecutada": "2026-11-26T19:32:50.364Z",
+    "casos_de_uso": 14,
+    "casos": 159,
+    "pasan": 159,
     "fallan": 0,
     "pendientes": 0
   }

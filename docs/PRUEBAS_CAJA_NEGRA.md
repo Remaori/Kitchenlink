@@ -56,6 +56,4 @@ flowchart TD
 - **Falla** si no aparece; la captura guarda cómo quedó la pantalla.
 - En las pruebas de seguridad, **pasa** si el sistema se defiende: rechaza el ataque, no guarda nada indebido y
   sigue funcionando.
-- **Pendiente**: casos de uso que se revisan en una fecha posterior. Ya están diseñados con la especificación de
-  su caso de uso.
 - La base de pruebas es aparte y se instala nueva en cada corrida: la base de desarrollo no se toca.

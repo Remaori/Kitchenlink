@@ -60,10 +60,8 @@ export function lineasTarjeta(m, t) {
 }
 
 export default function Mesas() {
-  const { tienePermiso, moduloVisible } = useSesion();
+  const { tienePermiso } = useSesion();
   const administra = tienePermiso('mesa.administrar');
-  const monitoreo = moduloVisible('monitoreo');
-  const operaciones = moduloVisible('operaciones_mesas') && administra;
   const t = useAhora();
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(null);
@@ -82,13 +80,13 @@ export default function Mesas() {
 
   const mesas = datos?.mesas ?? [];
   const q = sinAcentos(busqueda.trim());
-  const visibles = useMemo(() => mesas.filter((m) => (monitoreo ? FILTROS[filtro](m) : true)
-    && (!q || sinAcentos(`mesa ${m.numero} ${m.zona ?? ''} ${m.mesero ?? ''}`).includes(q))), [mesas, filtro, q, monitoreo]);
+  const visibles = useMemo(() => mesas.filter((m) => FILTROS[filtro](m)
+    && (!q || sinAcentos(`mesa ${m.numero} ${m.zona ?? ''} ${m.mesero ?? ''}`).includes(q))), [mesas, filtro, q]);
   const r = datos?.resumen;
 
   return (
     <>
-      <Encabezado titulo="Mesas" subtitulo={monitoreo ? `Estado en tiempo real del salón · Ahora: ${hora(t)}` : 'Las mesas del salón, su capacidad y su zona'}>
+      <Encabezado titulo="Mesas" subtitulo={`Estado en tiempo real del salón · Ahora: ${hora(t)}`}>
         {administra && (
           <button className="boton boton-primario compacto" onClick={() => setDialogo({ tipo: 'mesa' })}>
             <Ic.IconoMas width={17} height={17} />Crear mesa
@@ -101,7 +99,7 @@ export default function Mesas() {
         <Alerta>{error}</Alerta>
         {!datos && !error && <Cargando texto="Cargando el salón…" />}
 
-        {datos && monitoreo && (
+        {datos && (
           <div className="indicadores">
             <Indicador titulo="Total de mesas" valor={r.total} detalle="En el salón" />
             <Indicador titulo="Libres" valor={r.libres} detalle="Listas para sentar" tono="ok" />
@@ -113,13 +111,11 @@ export default function Mesas() {
 
         {datos && (
           <div className="filtros mesas-filtros">
-            {monitoreo && (
-              <Fichas valor={filtro} alCambiar={setFiltro} etiqueta="Filtrar mesas"
-                opciones={[['todas', 'Todas'], ['libres', 'Libres'], ['ocupadas', 'Ocupadas'], ['reservadas', 'Reservadas'], ['bloqueadas', 'Bloqueadas']]} />
-            )}
+            <Fichas valor={filtro} alCambiar={setFiltro} etiqueta="Filtrar mesas"
+              opciones={[['todas', 'Todas'], ['libres', 'Libres'], ['ocupadas', 'Ocupadas'], ['reservadas', 'Reservadas'], ['bloqueadas', 'Bloqueadas']]} />
             <div className="filtros-derecha">
               <Buscador valor={busqueda} alCambiar={setBusqueda} texto="Buscar mesa…" className="buscador-chico" />
-              {operaciones && (
+              {administra && (
                 <button className="boton boton-secundario" onClick={() => setDialogo({ tipo: 'bloqueo' })}>
                   <Ic.IconoCandado width={17} height={17} />Bloquear / desbloquear
                 </button>
@@ -128,7 +124,7 @@ export default function Mesas() {
           </div>
         )}
 
-        {datos && monitoreo && (
+        {datos && (
           <div className="leyenda-estados">
             {LEYENDA.map(([e, texto]) => <span key={e} className={`punto-estado ${e}`}>{texto}</span>)}
           </div>
@@ -137,20 +133,17 @@ export default function Mesas() {
         {datos && (
           <div className="rejilla-mesas">
             {visibles.map((m) => {
-              // Con las operaciones (antes del monitoreo) la tarjeta ya dice si está bloqueada y por qué
-              const bloqueada = m.estado === 'bloqueada' && (monitoreo || operaciones);
-              const [uno, dos, tonoDos] = monitoreo || bloqueada ? lineasTarjeta(m, t)
-                : [m.zona ? `Zona: ${m.zona}` : 'Sin zona', administra ? 'Toca para editar' : ''];
+              const bloqueada = m.estado === 'bloqueada';
+              const [uno, dos, tonoDos] = lineasTarjeta(m, t);
               return (
                 <button key={m.id} type="button" className={`tarjeta-mesa${bloqueada ? ' bloqueada' : ''}${reciente(m)}`}
-                  onClick={() => setDialogo({ tipo: monitoreo || operaciones ? 'detalle' : 'mesa', mesa: m })}
-                  disabled={!monitoreo && !operaciones && !administra}>
+                  onClick={() => setDialogo({ tipo: 'detalle', mesa: m })}>
                   <span className="tarjeta-mesa-titulo">
                     <Ic.IconoMesa width={17} height={17} />Mesa {m.numero}
-                    {monitoreo && <span className={`punto-estado solo ${m.estado}`} aria-hidden="true" />}
+                    <span className={`punto-estado solo ${m.estado}`} aria-hidden="true" />
                   </span>
                   <span className="tarjeta-mesa-personas"><Ic.IconoPersonas width={16} height={16} />{contar(m.capacidad, 'persona')}</span>
-                  {(monitoreo || bloqueada) && <Insignia tono={m.estado_tono}>{m.estado_etiqueta}</Insignia>}
+                  <Insignia tono={m.estado_tono}>{m.estado_etiqueta}</Insignia>
                   <span className="tarjeta-mesa-pie">
                     <span>{uno}</span>
                     <small className={tonoDos}>{dos}</small>
@@ -162,9 +155,7 @@ export default function Mesas() {
           </div>
         )}
 
-        {monitoreo && (
-          <Explicacion>Ocupadas = Por atender + Comanda abierta + Por cobrar. Solo «Bloqueada» se pone a mano (con motivo); los demás estados los cambia el sistema con las comandas y reservaciones.</Explicacion>
-        )}
+        <Explicacion>Ocupadas = Por atender + Comanda abierta + Por cobrar. Solo «Bloqueada» se pone a mano (con motivo); los demás estados los cambia el sistema con las comandas y reservaciones.</Explicacion>
 
         {administra && datos?.dadas_de_baja?.length > 0 && (
           <MesasDeBaja mesas={datos.dadas_de_baja} alTerminar={listo} />
@@ -174,7 +165,7 @@ export default function Mesas() {
       {dialogo?.tipo === 'mesa' && <DialogoMesa mesa={dialogo.mesa} zonas={[...new Set(mesas.map((m) => m.zona).filter(Boolean))]}
         alCerrar={() => setDialogo(null)} alTerminar={listo} />}
       {dialogo?.tipo === 'detalle' && (
-        <DialogoDetalle mesa={dialogo.mesa} monitoreo={monitoreo} operaciones={operaciones} administra={administra}
+        <DialogoDetalle mesa={dialogo.mesa} administra={administra}
           alEditar={() => setDialogo({ tipo: 'mesa', mesa: dialogo.mesa })} alCerrar={() => setDialogo(null)} alTerminar={listo} />
       )}
       {dialogo?.tipo === 'bloqueo' && <DialogoBloqueo mesas={mesas} alCerrar={() => setDialogo(null)} alTerminar={listo} />}
@@ -259,13 +250,13 @@ function DialogoMesa({ mesa, zonas, alCerrar, alTerminar }) {
 }
 
 /** Detalle de una tarjeta: qué tiene y lo que se puede hacer con ella */
-function DialogoDetalle({ mesa: m, monitoreo, operaciones, administra, alEditar, alCerrar, alTerminar }) {
-  const { tienePermiso, moduloVisible } = useSesion();
+function DialogoDetalle({ mesa: m, administra, alEditar, alCerrar, alTerminar }) {
+  const { tienePermiso } = useSesion();
   const t = useAhora();
   const accion = useAccion(alTerminar);
   const [motivo, setMotivo] = useState('');
   const [abrir, setAbrir] = useState(false);
-  const comandas = moduloVisible('comandas') && tienePermiso('comanda.abrir');
+  const comandas = tienePermiso('comanda.abrir');
   const [uno, dos] = lineasTarjeta(m, t);
   if (abrir) return <AbrirComanda mesa={m} alCerrar={alCerrar} />;
   return (
@@ -274,21 +265,19 @@ function DialogoDetalle({ mesa: m, monitoreo, operaciones, administra, alEditar,
         {administra && <button className="boton boton-secundario" onClick={alEditar}><Ic.IconoLapiz width={16} height={16} />Editar mesa</button>}
         <button className="boton boton-primario compacto" onClick={alCerrar} data-foco>Listo</button>
       </>}>
-      {monitoreo && (
-        <div className="detalle-mesa">
-          <Insignia tono={m.estado_tono}>{m.estado_etiqueta}</Insignia>
-          <p><strong>{uno}</strong><br /><span className="texto-gris">{dos}</span></p>
-          {m.folio && <p className="texto-gris">Comanda {m.folio} · {contar(m.numero_personas, 'persona')} · {dinero(m.total)}</p>}
-          {m.zona && <p className="texto-gris">Zona: {m.zona}</p>}
-        </div>
-      )}
+      <div className="detalle-mesa">
+        <Insignia tono={m.estado_tono}>{m.estado_etiqueta}</Insignia>
+        <p><strong>{uno}</strong><br /><span className="texto-gris">{dos}</span></p>
+        {m.folio && <p className="texto-gris">Comanda {m.folio} · {contar(m.numero_personas, 'persona')} · {dinero(m.total)}</p>}
+        {m.zona && <p className="texto-gris">Zona: {m.zona}</p>}
+      </div>
       {comandas && m.comanda_id && (
         <Link className="boton boton-secundario ancho" to={`/comandas/${m.comanda_id}`}><Ic.IconoLista width={16} height={16} />Ver comanda {m.folio}</Link>
       )}
       {comandas && ['libre', 'por_atender'].includes(m.estado) && (
         <button className="boton boton-suave ancho" onClick={() => setAbrir(true)}><Ic.IconoMas width={16} height={16} />Abrir comanda</button>
       )}
-      {operaciones && m.estado === 'libre' && (
+      {administra && m.estado === 'libre' && (
         <form className="bloqueo" onSubmit={(e) => {
           e.preventDefault();
           accion.hacer(() => api.post(`/mesas/${m.id}/bloquear`, { motivo }), `La Mesa ${m.numero} quedó bloqueada.`);
@@ -297,7 +286,7 @@ function DialogoDetalle({ mesa: m, monitoreo, operaciones, administra, alEditar,
           <button className="boton boton-secundario" disabled={accion.enviando || motivo.trim().length < 3}><Ic.IconoCandado width={16} height={16} />Bloquear</button>
         </form>
       )}
-      {operaciones && m.estado === 'bloqueada' && (
+      {administra && m.estado === 'bloqueada' && (
         <button className="boton boton-secundario ancho" disabled={accion.enviando}
           onClick={() => accion.hacer(() => api.post(`/mesas/${m.id}/desbloquear`), `La Mesa ${m.numero} se desbloqueó.`)}>
           Desbloquear: queda lista para sentar</button>

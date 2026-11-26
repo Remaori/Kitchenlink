@@ -397,7 +397,14 @@ button.agenda-nombre:hover { color: var(--morado); }
 .columnas-eje { display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; color: var(--tenue); text-align: right; font-variant-numeric: tabular-nums; transform: translateY(-7px); height: calc(100% + 14px); }
 .columnas-area { position: relative; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid var(--borde); }
 .columnas-guia { position: absolute; left: 0; right: 0; height: 1px; background: #F0F0F3; }
-.columna { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; outline: none; cursor: default; }
+/* Promedio diario: una línea de referencia discreta, sin competir con las barras */
+.columnas-promedio { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--gris); pointer-events: none; }
+.columnas-promedio span { position: absolute; left: 0; bottom: 3px; padding: 0 4px 0 0; background: var(--blanco); font-size: 11px; color: var(--gris); }
+.columnas-vacio { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font-size: 13px; color: var(--tenue); }
+/* Al cambiar de fechas, lo anterior se queda atenuado mientras llega lo nuevo (sin parpadeo) */
+.recargando { opacity: 0.55; transition: opacity 0.2s; }
+/* Con .columnas-area delante: administracion.css también tiene una .columna (apilada en vertical) que levantaba las barras */
+.columnas-area .columna { position: relative; flex: 1; height: 100%; display: flex; flex-direction: row; gap: 0; align-items: flex-end; justify-content: center; outline: none; cursor: default; }
 .columna-barra { position: relative; width: 100%; max-width: 24px; background: var(--morado); border-radius: 4px 4px 0 0; min-height: 0; transition: opacity 0.15s; }
 .columnas-area:hover .columna:not(.activa) .columna-barra { opacity: 0.55; }
 .columna-valor { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 600; color: var(--tinta); white-space: nowrap; }

@@ -2,7 +2,6 @@
 // que la validación. Al terminar arma docs/PRUEBAS_CAJA_NEGRA.pdf con las capturas (caja-negra/documento.js).
 //   npm run e2e:caja-negra                              desde la raíz
 //   E2E_OCULTO=1 E2E_LENTO=0 npm run e2e:caja-negra     sin ventana y a velocidad normal
-// Solo se ejecutan los casos de uso que ya se revisaron según el cronograma (FECHA_REVISION o la fecha de hoy).
 import { defineConfig } from '@playwright/test';
 import validacion from './validacion.config.js';
 
