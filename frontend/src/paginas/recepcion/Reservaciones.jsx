@@ -27,8 +27,11 @@ export function PestanasRecepcion({ reservaciones, espera }) {
 export function SelectorFecha({ valor, alCambiar, etiqueta }) {
   const esHoy = valor === diaISO(ahora());
   const f = new Date(`${valor}T12:00:00`);
+  // El campo de fecha va invisible encima del botón. Chrome abre su calendario al tocarlo (CSS), Firefox no:
+  // se le pide abrirlo. Si el navegador no tiene showPicker, queda lo que haga por su cuenta.
+  const abrir = (e) => { try { e.currentTarget.querySelector('input').showPicker?.(); } catch { /* ya está abierto o no se puede */ } };
   return (
-    <label className="boton boton-secundario selector-fecha">
+    <label className="boton boton-secundario selector-fecha" onClick={abrir}>
       <Ic.IconoCalendario width={17} height={17} />{etiqueta ? `${etiqueta} ${fechaCorta(f)}` : esHoy ? `Hoy, ${fechaCorta(f)}` : fechaCorta(f)}
       <input type="date" value={valor} onChange={(e) => e.target.value && alCambiar(e.target.value)} aria-label={etiqueta ?? 'Fecha'} />
     </label>

@@ -20,6 +20,8 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
 ### Corregido
 
 - Las barras de la gráfica de ventas no nacían en el $0: una clase `.columna` de administración las levantaba.
+- En Firefox, los botones de fecha (Reportes, Reservaciones, historial de Comandas e Historial de ventas) no abrían
+  el calendario. Ahora lo abren con un clic en cualquier navegador.
 
 ## [1.0.0-beta.1] · 2026-11-25
 
