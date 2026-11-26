@@ -6,6 +6,12 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
 
 ## [Sin publicar]
 
+### Agregado
+
+- **Logo de KitchenLink:** un plato visto desde arriba con dos eslabones (la cocina conectada), en el morado de la
+  aplicación. Está en el inicio de sesión, el menú lateral, la pestaña del navegador y la portada del documento de
+  pruebas (`frontend/public/favicon.svg` y `logo.svg`).
+
 ### Cambiado
 
 - **Reportes entre dos fechas** (revisión del 25 nov): en lugar de Hoy, Semana y Mes, el reporte se pide "Desde …

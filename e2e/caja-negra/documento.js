@@ -22,6 +22,7 @@ const HISTORIAL = path.join(import.meta.dirname, 'historial.json');
 const CANAL = process.env.E2E_NAVEGADOR || 'msedge';
 
 // Usuarios de los datos de demostración con los que se ejecutan los casos (database/README.md)
+const LOGO = fs.readFileSync(path.join(RAIZ, 'frontend', 'public', 'logo.svg'), 'utf8');
 const AUTORES = ['Luis Antonio Sáenz Jiménez', 'Diego Jerónimo Benítez'];
 
 const USUARIOS = [
@@ -165,7 +166,7 @@ function documento({ resultados, revision, totales, historial, entorno }) {
 <body>
 
 <section class="portada">
-  <p class="portada-marca">KitchenLink</p>
+  <p class="portada-marca">${LOGO}KitchenLink</p>
   <div>
     <p class="portada-tipo">Documento técnico</p>
     <h1>Pruebas de caja negra y de seguridad</h1>
@@ -434,7 +435,8 @@ ol { margin: 0; padding-left: 14pt; }
   @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 7pt Inter, Helvetica, sans-serif; color: #77778a; } }
 @page :first { @bottom-right { content: none; } }
 .portada { height: 240mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; padding: 8mm 0 4mm; }
-.portada-marca { font-size: 13pt; font-weight: 700; color: #7c5cfc; letter-spacing: -0.01em; margin: 0; }
+.portada-marca { display: flex; align-items: center; gap: 8pt; font-size: 15pt; font-weight: 700; color: #7c5cfc; letter-spacing: -0.01em; margin: 0; }
+.portada-marca svg { width: 30pt; height: 30pt; }
 .portada-tipo { font-size: 10pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #6b6b7e; margin: 0 0 8pt; }
 .portada h1 { font-size: 30pt; line-height: 1.15; margin: 0 0 12pt; padding-left: 14pt; border-left: 4pt solid #7c5cfc; }
 .portada-sub { font-size: 12pt; color: #4b4b5c; max-width: 130mm; margin: 0; }

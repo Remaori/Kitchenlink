@@ -55,15 +55,7 @@ button, input, select, textarea { font: inherit; }
 }
 @media (max-width: 480px) { .tarjeta-acceso { padding: 28px 22px; } }
 
-.logo {
-  display: grid;
-  place-items: center;
-  background: var(--morado);
-  color: var(--blanco);
-  font-weight: 700;
-  border-radius: 10px;
-  flex: none;
-}
+.logo { display: block; flex: none; }
 .acceso-titulo { font-size: 24px; font-weight: 600; margin: 32px 0 0; letter-spacing: -0.01em; }
 .acceso-titulo.chico { font-size: 22px; margin-top: 24px; }
 .acceso-subtitulo { font-size: 14px; color: var(--gris); margin: 8px 0 0; line-height: 1.45; }

@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { IconoAlerta, IconoOjo, IconoOjoTachado } from './Iconos.jsx';
 
 export function Logo({ tam = 46 }) {
-  return <div className="logo" style={{ width: tam, height: tam, fontSize: tam * 0.43 }} aria-hidden="true">K</div>;
+  return <img className="logo" src="/favicon.svg" width={tam} height={tam} alt="" aria-hidden="true" />;
 }
 
 // Campo de texto con ícono a la derecha
