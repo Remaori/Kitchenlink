@@ -161,7 +161,7 @@ Los demás usuarios están en [database/README.md](database/README.md). Para una
 
 ## Pruebas
 
-- `npm test`: 186 pruebas automáticas (node:test + supertest) sobre una base aparte. Cubren la conexión y los
+- `npm test`: 187 pruebas automáticas (node:test + supertest) sobre una base aparte. Cubren la conexión y los
   permisos mínimos, el inicio de sesión y las sesiones, los roles y los usuarios, el menú, las mesas, las
   reservaciones y la lista de espera, las comandas y el panel de cocina y barra, incluidas peticiones que
   llegan al mismo tiempo, el reloj de demostración y el tiempo real.

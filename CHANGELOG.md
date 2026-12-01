@@ -28,6 +28,8 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
 - Las barras de la gráfica de ventas no nacían en el $0: una clase `.columna` de administración las levantaba.
 - En Firefox, los botones de fecha (Reportes, Reservaciones, historial de Comandas e Historial de ventas) no abrían
   el calendario. Ahora lo abren con un clic en cualquier navegador.
+- Después de 5 intentos fallidos, el aviso dice "pide al gerente que restablezca tu contraseña", pero restablecerla
+  no quitaba el bloqueo: había que esperar los 15 minutos. Ahora, al restablecerla, la persona entra con la temporal.
 
 ## [1.0.0-beta.1] · 2026-11-25
 

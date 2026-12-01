@@ -52,7 +52,8 @@ base, y la tabla permite revocar sesiones al instante, algo que un JWT solo no p
 (si el usuario no existe se compara contra un hash de relleno). Así no se puede averiguar qué usuarios
 existen. "Cuenta dada de baja" solo se dice si la contraseña era correcta.
 
-**Límite de intentos.** 5 fallos por usuario y equipo, o 20 por equipo, en 15 minutos → espera.
+**Límite de intentos.** 5 fallos por usuario y equipo, o 20 por equipo, en 15 minutos → espera. Si el gerente
+restablece la contraseña, ese usuario deja de estar bloqueado y entra con la temporal (el límite por equipo sigue).
 Cada intento cuenta desde que llega, no cuando bcrypt termina de comparar: aunque alguien mande muchos a la
 vez, solo pasan los que caben en el límite. Los fallos de usuarios que existen quedan en la `bitacora`
 (`inicio_sesion_fallido`, con IP y equipo).

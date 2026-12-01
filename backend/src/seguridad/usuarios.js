@@ -11,6 +11,7 @@ import { consulta, conTransaccion, enFila } from '../db.js';
 import { ErrorHttp } from '../errores.js';
 import { revisor } from '../validacion.js';
 import * as pw from './contrasenas.js';
+import * as limitador from './limitador.js';
 
 export const REGLA_USUARIO = /^[a-z0-9._-]{3,40}$/;
 
@@ -176,7 +177,10 @@ export async function restablecerContrasena(id, actorId) {
     // Si ya tenía una temporal (Pendiente), el trigger no ve el cambio: se registra aquí
     if (u.requiere_cambio_pw) await bitacora(c, id, 'restablecer_contrasena');
   });
-  return { usuario: await detalle(id), temporal };
+  const usuario = await detalle(id);
+  // El aviso de "Demasiados intentos" dice que el gerente la restablezca: con la temporal ya debe poder entrar
+  limitador.desbloquearUsuario(usuario.nombre_usuario);
+  return { usuario, temporal };
 }
 
 /** Dar de baja: ya no entra, pero su historial (comandas, cobros) se conserva */

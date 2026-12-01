@@ -64,4 +64,10 @@ export function limpiar(ip, usuario) {
   registros.delete(claves(ip, usuario)[0]);
 }
 
+/** Al restablecer su contraseña, el usuario deja de estar bloqueado en cualquier equipo (el límite por equipo sigue). */
+export function desbloquearUsuario(usuario) {
+  const fin = `|${String(usuario || '').toLowerCase()}`;
+  for (const c of registros.keys()) if (c.startsWith('u:') && c.endsWith(fin)) registros.delete(c);
+}
+
 export function reiniciarTodo() { registros.clear(); }

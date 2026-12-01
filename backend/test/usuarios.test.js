@@ -178,6 +178,19 @@ describe('02a · Restablecer contraseña', () => {
     assert.equal((await entrar('smendez', TEMPORAL)).r.status, 401);
     assert.equal((await entrar('smendez', r.body.temporal)).r.status, 200);
   });
+
+  test('quita el bloqueo por intentos fallidos: entra con la temporal desde el mismo equipo', async () => {
+    const desdeSuTablet = (contrasena) => request(app).post('/api/auth/iniciar-sesion')
+      .set('X-Forwarded-For', '10.9.0.1').send({ usuario: 'aruiz', contrasena });
+    for (let i = 0; i < 3; i++) assert.equal((await desdeSuTablet('equivocada1')).status, 401);
+    const bloqueado = await desdeSuTablet(DEMO);
+    assert.equal(bloqueado.status, 429);
+    assert.match(bloqueado.body.mensaje, /pide al gerente que restablezca tu contraseña/);
+    const r = await gerente.post(`/api/usuarios/${await idDe('aruiz')}/restablecer-contrasena`).expect(200);
+    const con = await desdeSuTablet(r.body.temporal);
+    assert.equal(con.status, 200);
+    assert.equal(con.body.usuario.requiere_cambio_pw, true);
+  });
 });
 
 describe('Dar de baja y reactivar', () => {
