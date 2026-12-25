@@ -42,6 +42,10 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
 - **Cuentas de demostración:** la guía de instalación en el restaurante (sección 8) ahora empieza por instalar la base
   sin ellas, porque su contraseña es pública. Si la API arranca en producción y alguna la sigue usando, lo avisa en la
   terminal.
+- **Nadie da lo que no tiene:** un rol con solo «Administrar usuarios» podía crear a un Gerente, o restablecerle la
+  contraseña al que ya hay y entrar como él; uno con solo «Administrar roles y permisos» podía marcarse las 17
+  casillas. Ahora solo se asignan roles, se marcan casillas y se administran cuentas con permisos que el propio rol
+  tiene. Para el Gerente no cambia nada.
 - **Firewall de Windows:** la regla de la guía abría todos los puertos de Nginx y de Node.js, también en redes
   públicas. Ahora abre solo los de la aplicación, en redes privadas y a equipos de la misma red. Quien ya la haya
   agregado tiene que borrarla (guía, 8.2).

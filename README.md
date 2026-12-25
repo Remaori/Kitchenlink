@@ -111,6 +111,7 @@ Dispositivos del restaurante (navegador)
 - Sesión con JWT en una cookie `HttpOnly` y `SameSite=Strict`. Cada sesión tiene una fila en la base, así
   que cerrar sesión o dar de baja a un usuario corta su acceso al instante.
 - Los permisos se revisan en la API y otra vez en la base.
+- Nadie asigna un rol, marca una casilla ni administra una cuenta con permisos que su propio rol no tiene.
 - La bitácora registra altas, bajas, cambios de rol y restablecimientos de contraseña, con quién y cuándo.
 
 Diagramas y detalle en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
@@ -164,7 +165,7 @@ pedirlo: `npm run db:instalar -- --recrear` (o `-- --recrear --sin-demo`).
 
 ## Pruebas
 
-- `npm test`: 191 pruebas automáticas (node:test + supertest) sobre una base aparte. Cubren la instalación de la
+- `npm test`: 196 pruebas automáticas (node:test + supertest) sobre una base aparte. Cubren la instalación de la
   base, la conexión y los permisos mínimos, el inicio de sesión y las sesiones, los roles y los usuarios, el
   menú, las mesas, las reservaciones y la lista de espera, las comandas y el panel de cocina y barra, incluidas
   peticiones que llegan al mismo tiempo, el reloj de demostración y el tiempo real.

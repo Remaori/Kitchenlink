@@ -48,7 +48,8 @@ intentos fallidos, con quién lo hizo) y lo que se conserva: comandas atendidas,
 
 Errores de los formularios: `400 DATOS_INVALIDOS` o `409 DUPLICADO` con `campos: { nombre_usuario: "…" }`,
 y la pantalla pone cada mensaje debajo de su campo. Las reglas del negocio responden `409 REGLA_DE_NEGOCIO`
-con el texto que se muestra tal cual.
+con el texto que se muestra tal cual. Dar un permiso que el propio rol no tiene, o administrar una cuenta que lo
+tiene, responde `403 SIN_PERMISO`.
 
 ## Decisiones (y por qué)
 
@@ -71,8 +72,21 @@ Pendiente y asignar un rol dado de baja (triggers de `01_esquema_v3.sql`). El ba
 - Nadie se da de baja a sí mismo, ni cambia su propio rol, ni restablece su propia contraseña (pantalla 12:
   "otro usuario con rol Gerente se la restablece").
 - No se puede dejar el sistema sin un Gerente activo (por baja o por cambio de rol), aunque lo intente otro
-  rol que tenga «Administrar usuarios».
+  rol con todos los permisos.
 - El nombre del rol del sistema no cambia.
+
+**Nadie da lo que no tiene** (`seguridad/alcance.js`). Restablecerle la contraseña a alguien es poder entrar como
+esa persona. Sin límite, un rol con solo «Administrar usuarios» entraba como Gerente en dos clics, y uno con solo
+«Administrar roles y permisos» se marcaba las 17 casillas. Por eso:
+
+- «Administrar usuarios» alcanza para asignar un rol, y para editar, restablecer, dar de baja o reactivar una
+  cuenta, solo si el propio rol tiene todos los permisos de ese rol.
+- «Administrar roles y permisos» alcanza para marcar solo casillas que el propio rol tiene. Desmarcar sí se puede
+  (no le da nada a nadie), menos al Gerente.
+
+El Gerente tiene los 17 permisos, así que para él no cambia nada. En la práctica: un Supervisor que dé de alta
+meseros necesita «Administrar usuarios» y también los tres permisos de Mesero. Si le falta alguno, el mensaje dice
+cuáles.
 
 **Nombre de usuario siempre en minúsculas y sin repetirse** (pendiente que dejó la tarea de inicio de
 sesión). El inicio de sesión no distingue mayúsculas, así que `CRuiz` se guarda como `cruiz` y no puede
@@ -111,16 +125,18 @@ dos pasarían. Por eso:
 
 ## Pruebas automáticas (`npm test`)
 
-`backend/test/roles.test.js` — 15 pruebas de 02c: lista y casillas, permisos de acceso, nuevo rol, nombre
+`backend/test/roles.test.js` — 17 pruebas de 02c: lista y casillas, permisos de acceso, nuevo rol, nombre
 repetido, datos inválidos, guardar casillas (con bitácora), cambio sin volver a entrar, protección del
-Gerente, dar de baja y reactivar, y el mismo rol creado dos veces a la vez.
+Gerente, no dar permisos que el propio rol no tiene, dar de baja y reactivar, y el mismo rol creado dos veces a
+la vez.
 
-`backend/test/usuarios.test.js` — 25 pruebas de 02a y 02b: lista, permisos de acceso, temporal sin caché,
-alta → primer inicio → Activo con los permisos del rol, duplicados sin importar mayúsculas, validaciones,
-editar (bitácora y permisos al instante), protecciones del gerente, último Gerente activo, restablecer
-(sesiones cerradas, 01b), dar de baja (corta la sesión), reactivar (Activo o Pendiente, rol dado de baja) e
-historial. Y peticiones al mismo tiempo: alta doble, baja de un rol mientras se asigna, restablecer mientras
-la persona cambia su contraseña o entra con la anterior, gerentes que se editan o se dan de baja entre sí.
+`backend/test/usuarios.test.js` — 29 pruebas de 02a y 02b: lista, permisos de acceso, temporal sin caché, alta
+→ primer inicio → Activo con los permisos del rol, duplicados sin importar mayúsculas, validaciones, editar
+(bitácora y permisos al instante), protecciones del gerente, último Gerente activo, no administrar cuentas con
+más permisos que la propia, restablecer (sesiones cerradas, 01b), dar de baja (corta la sesión), reactivar
+(Activo o Pendiente, rol dado de baja) e historial. Y peticiones al mismo tiempo: alta doble, baja de un rol
+mientras se asigna, restablecer mientras la persona cambia su contraseña o entra con la anterior, gerentes que
+se editan o se dan de baja entre sí.
 
 Las pruebas de "al mismo tiempo" no confían en la suerte: una conexión de administrador retiene un candado
 hasta que todas las peticiones están esperando en la base y luego las suelta juntas

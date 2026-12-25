@@ -6,10 +6,12 @@
 // y restablecimientos quedan en la bitácora con quién lo hizo.
 // Aquí se agregan las reglas que protegen al propio gerente: no puede darse de
 // baja, cambiar su rol ni restablecer su contraseña, y no se puede quedar el
-// sistema sin un Gerente activo.
+// sistema sin un Gerente activo. Y nadie administra una cuenta ni asigna un rol
+// con permisos que el suyo no tiene (alcance.js).
 import { consulta, conTransaccion, enFila } from '../db.js';
 import { ErrorHttp } from '../errores.js';
 import { revisor } from '../validacion.js';
+import { exigirPoderAdministrar, exigirPoderAsignar } from './alcance.js';
 import * as pw from './contrasenas.js';
 import * as limitador from './limitador.js';
 
@@ -130,7 +132,8 @@ export async function crear(cuerpo, actorId) {
   const d = revisarDatos(cuerpo ?? {}, { nuevo: true });
   const hash = await pw.hashear(d.contrasena_temporal);
   const id = await conTransaccion(actorId, async (c) => {
-    await exigirRolDisponible(c, d.rol_id);
+    const rol = await exigirRolDisponible(c, d.rol_id);
+    await exigirPoderAsignar(c, actorId, d.rol_id, rol.nombre);
     await exigirLibres(c, d);
     const { rows: [u] } = await c.query(
       `INSERT INTO usuario (rol_id, nombre_completo, nombre_usuario, telefono, correo, contrasena_hash)
@@ -146,10 +149,12 @@ export async function editar(id, cuerpo, actorId) {
   const d = revisarDatos(cuerpo ?? {}, { nuevo: false });
   await conTransaccion(actorId, async (c) => {
     const u = await leerParaCambiar(c, id);
+    await exigirPoderAdministrar(c, actorId, u);
     if (u.estado === 'dado_de_baja') throw regla(`${u.nombre_completo} está dado de baja: reactívalo para editarlo.`);
     if (d.rol_id !== u.rol_id) {
       if (id === actorId) throw regla('No puedes cambiar tu propio rol: pídeselo a otro gerente.');
       const nuevo = await exigirRolDisponible(c, d.rol_id);
+      await exigirPoderAsignar(c, actorId, d.rol_id, nuevo.nombre);
       if (!nuevo.es_sistema) await exigirOtroGerente(c, u, 'cambiarle el rol');
     }
     await exigirLibres(c, { correo: d.correo }, id);
@@ -171,6 +176,7 @@ export async function restablecerContrasena(id, actorId) {
   const hash = await pw.hashear(temporal);
   await conTransaccion(actorId, async (c) => {
     const u = await leerParaCambiar(c, id);
+    await exigirPoderAdministrar(c, actorId, u);
     if (u.estado === 'dado_de_baja') throw regla(`${u.nombre_completo} está dado de baja: reactívalo antes de restablecer su contraseña.`);
     await c.query('UPDATE usuario SET contrasena_hash = $1, requiere_cambio_pw = TRUE WHERE id = $2', [hash, id]);
     await c.query('UPDATE sesion SET cerrada_en = fn_ahora() WHERE usuario_id = $1 AND cerrada_en IS NULL', [id]);
@@ -188,6 +194,7 @@ export async function darDeBaja(id, actorId) {
   if (id === actorId) throw regla('No puedes darte de baja a ti mismo.');
   await conTransaccion(actorId, async (c) => {
     const u = await leerParaCambiar(c, id);
+    await exigirPoderAdministrar(c, actorId, u);
     if (u.estado === 'dado_de_baja') throw regla(`${u.nombre_completo} ya está dado de baja.`);
     await exigirOtroGerente(c, u, 'darlo de baja');
     await c.query("UPDATE usuario SET estado = 'dado_de_baja' WHERE id = $1", [id]);
@@ -199,6 +206,7 @@ export async function darDeBaja(id, actorId) {
 export async function reactivar(id, actorId) {
   await conTransaccion(actorId, async (c) => {
     const u = await leerParaCambiar(c, id);
+    await exigirPoderAdministrar(c, actorId, u);
     if (u.estado !== 'dado_de_baja') throw regla(`${u.nombre_completo} no está dado de baja.`);
     if (!u.rol_activo) throw regla(`El rol ${u.rol} está dado de baja: reactívalo primero en Roles y permisos.`);
     await c.query(

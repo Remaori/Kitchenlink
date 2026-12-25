@@ -2,7 +2,7 @@
 import './entorno.js';
 import { test, before, after, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepararBase, cerrarBase, entrar, bd, rolId, ultimaBitacora } from './ayudantes.js';
+import { prepararBase, cerrarBase, entrar, activar, bd, rolId, ultimaBitacora, TEMPORAL } from './ayudantes.js';
 import { alMismoTiempo, estados } from './concurrencia.js';
 
 let gerente; // agente con la sesión de lsaenz (Gerente, 17 permisos)
@@ -132,6 +132,40 @@ describe('02c · Guardar cambios', () => {
   test('un rol que no existe: 404', async () => {
     await gerente.put('/api/roles/999999').send({ nombre: 'X rol', permisos: [] }).expect(404);
     await gerente.put('/api/roles/abc').send({ nombre: 'X rol', permisos: [] }).expect(404);
+  });
+});
+
+describe('02c · Nadie da permisos que su rol no tiene', () => {
+  let encargada; // solo «Administrar roles y permisos» y «Ver el estado de las mesas»
+  before(async () => {
+    const { body: r } = await gerente.post('/api/roles').send({ nombre: 'Encargada de roles', permisos: ['rol.administrar', 'mesa.ver'] }).expect(201);
+    await gerente.post('/api/usuarios').send({
+      nombre_completo: 'Rosa Encargada', nombre_usuario: 'rencargada', rol_id: r.id, contrasena_temporal: TEMPORAL }).expect(201);
+    ({ agente: encargada } = await activar('rencargada', TEMPORAL));
+  });
+
+  test('no se marca otras casillas en su propio rol ni crea un rol que las tenga', async () => {
+    const id = await rolId('Encargada de roles');
+    const suyo = await encargada.put(`/api/roles/${id}`)
+      .send({ nombre: 'Encargada de roles', permisos: ['mesa.ver', 'usuario.administrar', 'pago.registrar', 'rol.administrar'] }).expect(403);
+    assert.equal(suyo.body.codigo, 'SIN_PERMISO');
+    assert.equal(suyo.body.mensaje, 'No puedes dar permisos que tu rol no tiene.');
+    assert.equal(suyo.body.campos.permisos, 'Tu rol no tiene «Registrar pagos» y «Administrar usuarios»: pídeselo a un gerente.');
+    assert.deepEqual((await rol('Encargada de roles')).permisos, ['mesa.ver', 'rol.administrar']);
+
+    const otro = await encargada.post('/api/roles').send({ nombre: 'Rol con todo', permisos: ['mesa.ver', 'caja.corte'] }).expect(403);
+    assert.equal(otro.body.campos.permisos, 'Tu rol no tiene «Arqueo y cortes de caja»: pídeselo a un gerente.');
+    assert.equal(await rol('Rol con todo'), undefined);
+  });
+
+  test('sí da los que tiene, quita casillas y cambia un rol que ya tenía otras', async () => {
+    await encargada.post('/api/roles').send({ nombre: 'Vigilante', permisos: ['mesa.ver'] }).expect(201);
+    const id = await rolId('Jefe de cocina');
+    const antes = (await rol('Jefe de cocina')).permisos;
+    const r = await encargada.put(`/api/roles/${id}`)
+      .send({ nombre: 'Jefe de cocina', permisos: [...antes.slice(1), 'mesa.ver'] }).expect(200);
+    assert.deepEqual([...r.body.permisos].sort(), [...antes.slice(1), 'mesa.ver'].sort());
+    await gerente.put(`/api/roles/${id}`).send({ nombre: 'Jefe de cocina', permisos: antes }).expect(200);
   });
 });
 
