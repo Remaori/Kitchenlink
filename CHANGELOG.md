@@ -42,6 +42,9 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
 - **Cuentas de demostración:** la guía de instalación en el restaurante (sección 8) ahora empieza por instalar la base
   sin ellas, porque su contraseña es pública. Si la API arranca en producción y alguna la sigue usando, lo avisa en la
   terminal.
+- **Firewall de Windows:** la regla de la guía abría todos los puertos de Nginx y de Node.js, también en redes
+  públicas. Ahora abre solo los de la aplicación, en redes privadas y a equipos de la misma red. Quien ya la haya
+  agregado tiene que borrarla (guía, 8.2).
 
 ## [1.0.0-beta.1] · 2026-11-25
 
