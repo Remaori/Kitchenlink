@@ -31,6 +31,13 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
 - Después de 5 intentos fallidos, el aviso dice "pide al gerente que restablezca tu contraseña", pero restablecerla
   no quitaba el bloqueo: había que esperar los 15 minutos. Ahora, al restablecerla, la persona entra con la temporal.
 
+### Seguridad
+
+- **Dependencias con vulnerabilidades conocidas:** `npm audit` pasa de 10 a 0. La crítica era de Vite 8.3.2
+  (CVE-2026-140097, ahora 8.4.6): con `npm run dev:red`, cualquier equipo de la misma red podía ejecutar código en la
+  laptop. Otras permitían tirar la API (`body-parser`, `ws` y `engine.io`). Después de traer este cambio hay que
+  correr `npm install`.
+
 ## [1.0.0-beta.1] · 2026-11-25
 
 Hito «Software en beta»: los 14 casos de uso del diseño están liberados.
