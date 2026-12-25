@@ -1,12 +1,17 @@
-// Pruebas de `npm run db:instalar`: una base que ya está instalada no se borra sin pedirlo (--recrear)
+// Pruebas de `npm run db:instalar`: una base que ya está instalada no se borra sin pedirlo (--recrear),
+// y las cuentas de demostración se reconocen (la API lo avisa al arrancar en producción)
 import './entorno.js';
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
 import { config } from '../src/config.js';
+import { pool } from '../src/db.js';
 import { instalarBase } from '../scripts/lib/instalador.js';
+import { cuentasDemo } from '../src/seguridad/demo.js';
+import { restablecerDesdeServidor } from '../src/seguridad/servicio.js';
 
 const nombre = config.bd.database;
+after(() => pool.end());
 
 // Conexión de administrador de una sola consulta: --recrear cierra las que sigan abiertas
 async function bd(sql, params) {
@@ -53,4 +58,12 @@ test('--recrear la borra y la instala de nuevo, aunque haya conexiones abiertas'
   assert.equal(lista.length, 9);
   assert.ok(!lista.includes('duena'));
   await abierta.end().catch(() => {});
+});
+
+test('se reconocen las cuentas que siguen con la contraseña de demostración, hasta que la cambian', async () => {
+  // Todas menos jvega, que está dado de baja y no puede entrar
+  const todas = ['alopez', 'aruiz', 'cruiz', 'dbenitez', 'lmora', 'lsaenz', 'mdiaz', 'smendez'];
+  assert.deepEqual(await cuentasDemo(), todas);
+  await restablecerDesdeServidor('lsaenz');
+  assert.deepEqual(await cuentasDemo(), todas.filter((u) => u !== 'lsaenz'));
 });

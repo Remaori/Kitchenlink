@@ -178,6 +178,20 @@ A diferencia de `npm run dev`, aquí no corre Vite: Nginx entrega los archivos y
 `/api` a Express, que sigue escuchando solo en `127.0.0.1`. `TU_IP` es la IPv4 del Wi-Fi de la
 laptop servidor (`ipconfig`; ignora la de "vEthernet (WSL)").
 
+**¿Presentación o restaurante real?** Para presentar, la base con los datos de demostración está bien. Para un
+restaurante real **no**: `lsaenz` y las demás cuentas de la sección 4 usan una contraseña que está publicada en este
+repositorio, así que cualquiera en la misma red podría entrar como Gerente. Instala la base vacía y crea al primer
+gerente:
+
+```powershell
+npm run db:respaldar                              # solo si la base tiene algo que quieras conservar (8.4)
+npm run db:instalar -- --recrear --sin-demo       # borra la base que haya y la deja sin usuarios ni datos
+npm run usuario:gerente -- usuario "Nombre Completo"
+```
+
+El último comando imprime una contraseña temporal; al entrar, el sistema pide crear la propia. Los demás usuarios
+se dan de alta desde la aplicación (Usuarios y roles).
+
 ### 8.1 Preparación (una sola vez, en la laptop servidor)
 
 1. **Nginx:** nginx.org → "Stable version" (zip para Windows). Descomprímelo en una ruta sin espacios
@@ -245,6 +259,8 @@ En la laptop servidor:
    $env:NODE_ENV='production'; $env:COOKIE_SECURE='true'; npm start -w backend
    ```
    Debe decir `entorno: production` y `Base de datos: kitchenlink como kitchenlink_app ✓`.
+   - Si además avisa que hay cuentas con la contraseña de demostración: en una presentación es normal; en un
+     restaurante real, detén la API e instala la base sin ellas (inicio de esta sección).
    - `COOKIE_SECURE=true`: la cookie de sesión solo viaja por HTTPS. Con `NODE_ENV=production` ya es
      así aunque se olvide, salvo que `backend/.env` diga `COOKIE_SECURE=false`.
    - `NODE_ENV=production`: los errores no muestran detalles internos.
@@ -273,8 +289,8 @@ En la laptop servidor:
    Usa la IP, no `https://localhost` (ver la tabla de abajo).
 
 En la laptop cliente: abre `https://TU_IP` (si alguien escribe `http://`, Nginx lo manda a `https://`) y
-entra, por ejemplo, con `dbenitez` / `Kitchen2026` (Jefe de cocina) mientras el servidor usa `lsaenz`
-(Gerente): dos dispositivos con roles distintos.
+entra. En la presentación, por ejemplo, con `dbenitez` / `Kitchen2026` (Jefe de cocina) mientras el servidor usa
+`lsaenz` (Gerente): dos dispositivos con roles distintos.
 
 **Plan B:** si la red falla, en la laptop servidor `https://127.0.0.1` funciona siempre (el certificado
 incluye esa dirección).

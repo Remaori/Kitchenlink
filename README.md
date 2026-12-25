@@ -138,8 +138,8 @@ La guía paso a paso (Windows y Ubuntu, acceso desde otros equipos de la red loc
 | `lsaenz` | `Kitchen2026` | Gerente |
 | `smendez` | `Temporal2026` | Mesero recién dado de alta: al entrar pide crear su contraseña |
 
-Los demás usuarios están en [database/README.md](database/README.md). Para una instalación real:
-`npm run db:instalar -- --sin-demo` y después `npm run usuario:gerente -- <usuario> "<Nombre>"`.
+Los demás usuarios están en [database/README.md](database/README.md). Estas contraseñas son públicas: para una
+instalación real, `npm run db:instalar -- --sin-demo` y después `npm run usuario:gerente -- <usuario> "<Nombre>"`.
 
 Si la base ya está instalada, `db:instalar` se detiene sin tocar sus datos. Para borrarla y empezar de cero hay que
 pedirlo: `npm run db:instalar -- --recrear` (o `-- --recrear --sin-demo`).
@@ -164,7 +164,7 @@ pedirlo: `npm run db:instalar -- --recrear` (o `-- --recrear --sin-demo`).
 
 ## Pruebas
 
-- `npm test`: 190 pruebas automáticas (node:test + supertest) sobre una base aparte. Cubren la instalación de la
+- `npm test`: 191 pruebas automáticas (node:test + supertest) sobre una base aparte. Cubren la instalación de la
   base, la conexión y los permisos mínimos, el inicio de sesión y las sesiones, los roles y los usuarios, el
   menú, las mesas, las reservaciones y la lista de espera, las comandas y el panel de cocina y barra, incluidas
   peticiones que llegan al mismo tiempo, el reloj de demostración y el tiempo real.

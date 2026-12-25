@@ -39,6 +39,9 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
   (CVE-2026-140097, ahora 8.4.6): con `npm run dev:red`, cualquier equipo de la misma red podía ejecutar código en la
   laptop. Otras permitían tirar la API (`body-parser`, `ws` y `engine.io`). Después de traer este cambio hay que
   correr `npm install`.
+- **Cuentas de demostración:** la guía de instalación en el restaurante (sección 8) ahora empieza por instalar la base
+  sin ellas, porque su contraseña es pública. Si la API arranca en producción y alguna la sigue usando, lo avisa en la
+  terminal.
 
 ## [1.0.0-beta.1] · 2026-11-25
 
