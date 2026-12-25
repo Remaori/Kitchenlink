@@ -11,11 +11,14 @@
 ## Forma normal
 
 ```bash
-npm run db:instalar                  # crea o actualiza la base con datos demo
-npm run db:instalar -- --recrear     # la borra y la crea de nuevo (UTF8)
+npm run db:instalar                  # crea la base con datos demo
 npm run db:instalar -- --sin-demo    # solo esquema y permisos, sin datos
+npm run db:instalar -- --recrear     # borra la que haya y la crea de nuevo (UTF8); se combina con --sin-demo
 npm run db:conectividad              # comprueba que el backend llega a la base
 ```
+
+Si la base ya está instalada, `db:instalar` se detiene sin tocar sus datos: solo `--recrear` la borra. Antes
+de hacerlo con una base que se usa, `npm run db:respaldar`.
 
 `db:instalar` usa el usuario `postgres` (`DB_ADMIN_PASSWORD` en `backend/.env`) solo para
 crear la base, el rol y el esquema. La aplicación se conecta siempre como `kitchenlink_app`.

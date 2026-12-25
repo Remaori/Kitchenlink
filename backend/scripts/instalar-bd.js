@@ -1,6 +1,7 @@
-// npm run db:instalar                 crea (o actualiza) la base kitchenlink con datos demo
-// npm run db:instalar -- --recrear    la borra y la crea de nuevo en UTF8
+// npm run db:instalar                 crea la base kitchenlink con datos demo
 // npm run db:instalar -- --sin-demo   solo esquema y permisos (sin usuarios ni datos)
+// npm run db:instalar -- --recrear    borra la que haya y la crea de nuevo en UTF8 (se combina con --sin-demo)
+// Si la base ya está instalada y no se pide --recrear, se detiene sin tocar sus datos.
 import { config, validarConfig } from '../src/config.js';
 import { instalarBase } from './lib/instalador.js';
 
@@ -27,6 +28,12 @@ try {
   console.log('\nListo. Siguiente paso:  npm run db:conectividad\n');
 } catch (err) {
   console.error('\n✗ No se pudo instalar la base:', err.message);
+  if (err.code === 'YA_INSTALADA') {
+    console.error('  Para borrarla y empezar de cero (se pierde todo lo que tiene):');
+    console.error('    npm run db:respaldar                          primero, una copia');
+    console.error('    npm run db:instalar -- --recrear              con los datos de demostración');
+    console.error('    npm run db:instalar -- --recrear --sin-demo   vacía, para un restaurante real');
+  }
   if (err.code === '28P01') console.error('  La contraseña de DB_ADMIN_PASSWORD (usuario postgres) no es correcta.');
   if (err.code === 'ECONNREFUSED') console.error('  PostgreSQL no responde en ese host/puerto. ¿Está iniciado el servicio?');
   process.exitCode = 1;

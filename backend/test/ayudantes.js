@@ -17,7 +17,7 @@ export const bd = async (sql, params) => (await admin.query(sql, params)).rows;
 
 /** Base de pruebas recién instalada con los datos de las pantallas (22 sep, 19:09). */
 export async function prepararBase() {
-  await instalarBase({ nombre: config.bd.database, demo: true });
+  await instalarBase({ nombre: config.bd.database, recrear: true, demo: true });
   reiniciarTodo();
   admin = new pg.Client({ ...config.bdAdmin, database: config.bd.database, options: '-c search_path=kitchenlink,public' });
   await admin.connect();

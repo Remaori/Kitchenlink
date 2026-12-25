@@ -106,6 +106,9 @@ npm run usuario:gerente -- lsaenz "Luis Sáenz Jiménez"   # primer gerente de u
 
 `backend/test/conectividad.test.js` — 8 pruebas de conexión, permisos mínimos, pool y `/api/salud`.
 
+`backend/test/instalador.test.js` — 3 pruebas de `npm run db:instalar`: sin datos de demostración, sobre una
+base instalada (no la toca) y con `--recrear`.
+
 ## Siguientes tareas del módulo
 
 02a/02b (alta, edición, baja y restablecimiento por el gerente) y 02c (roles y permisos) ya están hechas:

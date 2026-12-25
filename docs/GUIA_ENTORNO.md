@@ -88,10 +88,12 @@ Debe terminar con:
 
 y la tabla de usuarios de demostración (contraseña `Kitchen2026`; `smendez` tiene la temporal `Temporal2026`).
 
-**Si ya tenías una base `kitchenlink`** de las pruebas anteriores, el script la reutiliza y te avisa si
-está en WIN1252. En ese caso recréala en UTF8 (cierra antes las pestañas de pgAdmin abiertas sobre ella):
+**Si ya tenías la base `kitchenlink` instalada**, el script se detiene sin tocar sus datos. Para borrarla y
+empezar de cero (por ejemplo, después de un `git pull` que cambió el esquema, o si está en WIN1252: así queda
+en UTF8), cierra antes las pestañas de pgAdmin abiertas sobre ella:
 
 ```powershell
+npm run db:respaldar                 # solo si tiene algo que quieras conservar (8.4)
 npm run db:instalar -- --recrear
 ```
 

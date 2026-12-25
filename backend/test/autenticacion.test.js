@@ -30,7 +30,7 @@ function entrar(usuario, contrasena, ip = nuevaIp()) {
 const bd = async (sql, params) => (await admin.query(sql, params)).rows;
 
 before(async () => {
-  await instalarBase({ nombre: config.bd.database, demo: true });
+  await instalarBase({ nombre: config.bd.database, recrear: true, demo: true });
   admin = new pg.Client({ ...config.bdAdmin, database: config.bd.database, options: '-c search_path=kitchenlink,public' });
   await admin.connect();
   reiniciarTodo();

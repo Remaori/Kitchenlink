@@ -30,6 +30,8 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
   el calendario. Ahora lo abren con un clic en cualquier navegador.
 - Después de 5 intentos fallidos, el aviso dice "pide al gerente que restablezca tu contraseña", pero restablecerla
   no quitaba el bloqueo: había que esperar los 15 minutos. Ahora, al restablecerla, la persona entra con la temporal.
+- `npm run db:instalar` borraba todos los datos si la base ya estaba instalada, aunque no se pidiera `--recrear`. Ahora
+  se detiene sin tocarlos y dice cómo respaldarla y recrearla.
 
 ### Seguridad
 
