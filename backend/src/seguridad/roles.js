@@ -2,11 +2,13 @@
 //
 // Las reglas que dibuja la pantalla las hace cumplir la base (tg_rol_reglas,
 // tg_rol_permiso_proteger): al Gerente no se le quitan permisos ni se da de
-// baja, y un rol con usuarios no se da de baja. Aquí se valida lo demás y se
-// deja constancia en la bitácora (los triggers no registran cambios de roles).
+// baja, y un rol con usuarios no se da de baja. Aquí se valida lo demás (nadie
+// marca casillas que su rol no tiene: alcance.js) y se deja constancia en la
+// bitácora (los triggers no registran cambios de roles).
 import { consulta, conTransaccion, enFila } from '../db.js';
 import { ErrorHttp } from '../errores.js';
 import { revisor } from '../validacion.js';
+import { exigirPoderDar } from './alcance.js';
 
 const SQL_ROLES = `
   SELECT v.id, v.nombre, v.descripcion, v.es_sistema, v.activo,
@@ -73,6 +75,7 @@ const bitacora = (c, id, accion, detalle) =>
 export async function crear(cuerpo, actorId) {
   const d = await revisarDatos(cuerpo ?? {});
   const id = await conTransaccion(actorId, async (c) => {
+    await exigirPoderDar(c, actorId, d.permisos);
     await exigirNombreLibre(c, d.nombre);
     const { rows: [r] } = await c.query('INSERT INTO rol (nombre, descripcion) VALUES ($1, $2) RETURNING id', [d.nombre, d.descripcion]);
     await c.query('INSERT INTO rol_permiso (rol_id, permiso_id) SELECT $1, id FROM permiso WHERE clave = ANY($2::text[])', [r.id, d.permisos]);
@@ -98,6 +101,7 @@ export async function actualizar(id, cuerpo, actorId) {
     const antes = new Set(rows.map((x) => x.clave));
     const agregados = d.permisos.filter((p) => !antes.has(p));
     const quitados = [...antes].filter((p) => !d.permisos.includes(p));
+    await exigirPoderDar(c, actorId, agregados);
 
     // Quitar una casilla al Gerente lo rechaza la base (tg_rol_permiso_proteger)
     if (quitados.length) {

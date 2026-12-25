@@ -34,7 +34,19 @@ async function ejecutarArchivo(database, archivo) {
   }
 }
 
+// 01_esquema_v3.sql empieza borrando el esquema: sobre una base instalada se llevaría todos sus datos
+async function tieneEsquema(database) {
+  const cliente = await conectarAdmin(database);
+  try {
+    return (await cliente.query("SELECT 1 FROM pg_namespace WHERE nspname = 'kitchenlink'")).rowCount > 0;
+  } finally {
+    await cliente.end();
+  }
+}
+
 /**
+ * Si la base ya está instalada, no la toca y lanza un error con código YA_INSTALADA:
+ * para borrarla y empezar de cero hay que pedirlo con `recrear`.
  * @param {object} op
  * @param {string}  op.nombre    base a crear/usar
  * @param {boolean} op.recrear   borrar la base y crearla de nuevo (UTF8)
@@ -75,6 +87,9 @@ export async function instalarBase({ nombre = config.bd.database, recrear = fals
       paso(`Base ${nombre} creada en UTF8`);
       resumen.codificacion = 'UTF8';
     } else {
+      if (await tieneEsquema(nombre)) {
+        throw Object.assign(new Error(`"${nombre}" ya está instalada y no se tocaron sus datos.`), { code: 'YA_INSTALADA' });
+      }
       resumen.codificacion = existe.cod;
       paso(`Base ${nombre}: ya existía (${existe.cod})`);
       if (existe.cod !== 'UTF8') {

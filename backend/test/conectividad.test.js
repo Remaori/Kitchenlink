@@ -12,7 +12,7 @@ import { instalarBase } from '../scripts/lib/instalador.js';
 import { ejecutarVerificaciones } from '../scripts/lib/conectividad.js';
 
 before(async () => {
-  const r = await instalarBase({ nombre: config.bd.database, demo: true });
+  const r = await instalarBase({ nombre: config.bd.database, recrear: true, demo: true });
   assert.equal(r.prueba.resultado, 'TODO CORRECTO', 'la prueba de coherencia del esquema debe pasar');
 });
 after(() => pool.end());

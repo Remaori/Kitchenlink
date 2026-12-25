@@ -79,6 +79,11 @@ transacción: la conexión regresa al pool sin rastro (hay una prueba para eso).
 **Rol de base de datos con permisos mínimos.** La API se conecta como `kitchenlink_app`, no como
 `postgres`: no puede crear ni borrar tablas, ni modificar la bitácora, los pagos o las cancelaciones.
 
+**Las cuentas de demostración se avisan, no se bloquean.** Su contraseña está en el repositorio. Si la API arranca en
+modo producción y alguna sigue con ella, lo dice en la terminal (`seguridad/demo.js`); no se bloquean porque la
+presentación también corre en ese modo. Un restaurante real se instala sin ellas ([GUIA_ENTORNO.md](GUIA_ENTORNO.md),
+sección 8).
+
 **Sin internet.** La fuente Inter y los íconos van dentro de la app; no se carga nada de un CDN.
 
 ## Comandos del servidor
@@ -105,6 +110,9 @@ npm run usuario:gerente -- lsaenz "Luis Sáenz Jiménez"   # primer gerente de u
 - Restablecer desde el servidor; primer gerente; cambio voluntario que pide la contraseña actual.
 
 `backend/test/conectividad.test.js` — 8 pruebas de conexión, permisos mínimos, pool y `/api/salud`.
+
+`backend/test/instalador.test.js` — 4 pruebas de `npm run db:instalar`: sin datos de demostración, sobre una
+base instalada (no la toca), con `--recrear`, y las cuentas que siguen con la contraseña de demostración.
 
 ## Siguientes tareas del módulo
 

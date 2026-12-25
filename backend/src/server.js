@@ -6,6 +6,7 @@ import { pool } from './db.js';
 import { ahora } from './reloj.js';
 import { iniciarTiempoReal, cerrarTiempoReal } from './tiempoReal.js';
 import { revisarReservaciones } from './servicios/recepcion.js';
+import { cuentasDemo } from './seguridad/demo.js';
 
 try {
   validarConfig();
@@ -28,8 +29,18 @@ servidor.listen(config.puerto, host, async () => {
     console.log(`Base de datos: ${r.base} como ${r.usuario} ✓`);
   } catch (err) {
     console.error(`⚠ Sin conexión a PostgreSQL (${err.code || err.message}). Revisa backend/.env y que el servicio esté iniciado.`);
+    return;
   }
+  if (config.entorno === 'production') await avisarCuentasDemo().catch((e) => console.error('[cuentas de demostración]', e.message));
 });
+
+// Solo avisa: la presentación también corre en modo producción y usa estas cuentas
+async function avisarCuentasDemo() {
+  const cuentas = await cuentasDemo();
+  if (!cuentas.length) return;
+  console.warn(`⚠ Estas cuentas siguen con la contraseña de demostración, que es pública: ${cuentas.join(', ')}.`);
+  console.warn('  En una presentación es normal. Para un restaurante real, instala sin ellas: docs/GUIA_ENTORNO.md, sección 8.');
+}
 
 // 03a · "Si el cliente no llega dentro de la tolerancia, cambia sola a No se
 // presentó" y "la mesa se aparta 30 min antes": la base lo hace con

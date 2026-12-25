@@ -30,6 +30,25 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
   el calendario. Ahora lo abren con un clic en cualquier navegador.
 - Después de 5 intentos fallidos, el aviso dice "pide al gerente que restablezca tu contraseña", pero restablecerla
   no quitaba el bloqueo: había que esperar los 15 minutos. Ahora, al restablecerla, la persona entra con la temporal.
+- `npm run db:instalar` borraba todos los datos si la base ya estaba instalada, aunque no se pidiera `--recrear`. Ahora
+  se detiene sin tocarlos y dice cómo respaldarla y recrearla.
+
+### Seguridad
+
+- **Dependencias con vulnerabilidades conocidas:** `npm audit` pasa de 10 a 0. La crítica era de Vite 8.3.2
+  (CVE-2026-140097, ahora 8.4.6): con `npm run dev:red`, cualquier equipo de la misma red podía ejecutar código en la
+  laptop. Otras permitían tirar la API (`body-parser`, `ws` y `engine.io`). Después de traer este cambio hay que
+  correr `npm install`.
+- **Cuentas de demostración:** la guía de instalación en el restaurante (sección 8) ahora empieza por instalar la base
+  sin ellas, porque su contraseña es pública. Si la API arranca en producción y alguna la sigue usando, lo avisa en la
+  terminal.
+- **Nadie da lo que no tiene:** un rol con solo «Administrar usuarios» podía crear a un Gerente, o restablecerle la
+  contraseña al que ya hay y entrar como él; uno con solo «Administrar roles y permisos» podía marcarse las 17
+  casillas. Ahora solo se asignan roles, se marcan casillas y se administran cuentas con permisos que el propio rol
+  tiene. Para el Gerente no cambia nada.
+- **Firewall de Windows:** la regla de la guía abría todos los puertos de Nginx y de Node.js, también en redes
+  públicas. Ahora abre solo los de la aplicación, en redes privadas y a equipos de la misma red. Quien ya la haya
+  agregado tiene que borrarla (guía, 8.2).
 
 ## [1.0.0-beta.1] · 2026-11-25
 

@@ -10,6 +10,13 @@ import { hashear } from '../src/seguridad/contrasenas.js';
 let gerente; // agente con la sesión de lsaenz
 const alta = (datos) => gerente.post('/api/usuarios').send(datos);
 const temporal = async () => (await gerente.get('/api/usuarios/contrasena-temporal').expect(200)).body.temporal;
+/** El gerente crea un rol y a alguien con él, que ya entró y creó su contraseña */
+async function conRol(nombre, permisos, usuario) {
+  const { body: rol } = await gerente.post('/api/roles').send({ nombre, permisos }).expect(201);
+  const t = await temporal();
+  await alta({ nombre_completo: `Persona ${nombre}`, nombre_usuario: usuario, rol_id: rol.id, contrasena_temporal: t }).expect(201);
+  return activar(usuario, t);
+}
 
 before(async () => {
   await prepararBase();
@@ -140,16 +147,74 @@ describe('Protecciones del gerente', () => {
   });
 
   test('nadie puede dejar al sistema sin un Gerente activo', async () => {
-    // Un rol con «Administrar usuarios» que no es Gerente
-    const sup = await gerente.post('/api/roles').send({ nombre: 'Supervisor', permisos: ['usuario.administrar'] }).expect(201);
-    const t = await temporal();
-    await alta({ nombre_completo: 'Sara Supervisora', nombre_usuario: 'ssup', rol_id: sup.body.id, contrasena_temporal: t }).expect(201);
-    const { agente: supervisora } = await activar('ssup', t);
+    // Un rol con todos los permisos que no es Gerente
+    const todos = (await gerente.get('/api/roles').expect(200)).body.catalogo.map((p) => p.clave);
+    const { agente: subgerente } = await conRol('Subgerente', todos, 'ssub');
     const lsaenz = await idDe('lsaenz');
-    const baja = await supervisora.post(`/api/usuarios/${lsaenz}/dar-de-baja`).expect(409);
+    const baja = await subgerente.post(`/api/usuarios/${lsaenz}/dar-de-baja`).expect(409);
     assert.equal(baja.body.mensaje, 'Luis Sáenz Jiménez es el único Gerente activo: no se puede darlo de baja. Primero da de alta a otro Gerente.');
-    const rol = await supervisora.put(`/api/usuarios/${lsaenz}`).send({ nombre_completo: 'Luis Sáenz Jiménez', rol_id: await rolId('Cajera') }).expect(409);
+    const rol = await subgerente.put(`/api/usuarios/${lsaenz}`).send({ nombre_completo: 'Luis Sáenz Jiménez', rol_id: await rolId('Cajera') }).expect(409);
     assert.match(rol.body.mensaje, /único Gerente activo/);
+  });
+});
+
+describe('Nadie administra cuentas con más permisos que la suya', () => {
+  const MESERO = ['comanda.abrir', 'comanda.pedir_cuenta', 'mesa.ver'];
+  let supervisora; // «Administrar usuarios» y los tres permisos de Mesero
+  before(async () => {
+    ({ agente: supervisora } = await conRol('Supervisor', ['usuario.administrar', ...MESERO], 'ssup'));
+  });
+  const nuevo = async (rol, usuario) => supervisora.post('/api/usuarios').send({
+    nombre_completo: 'Persona Nueva', nombre_usuario: usuario, rol_id: await rolId(rol), contrasena_temporal: 'Temporal2026' });
+
+  test('con «Administrar usuarios» no se llega a Gerente: ni una cuenta nueva, ni la suya, ni la de otro', async () => {
+    const alGerente = await nuevo('Gerente', 'intruso');
+    assert.equal(alGerente.status, 403);
+    assert.equal(alGerente.body.codigo, 'SIN_PERMISO');
+    assert.equal(alGerente.body.campos.rol_id, 'El rol Gerente tiene permisos que el tuyo no tiene («Cancelar productos o comandas», '
+      + '«Crear y bloquear mesas», «Gestionar reservaciones y lista de espera» y 10 más): elige otro o pídeselo a un gerente.');
+    assert.equal((await bd("SELECT count(*)::int AS n FROM usuario WHERE nombre_usuario = 'intruso'"))[0].n, 0);
+
+    const gerenteRol = await rolId('Gerente');
+    const datos = { nombre_completo: 'Sin Cambios', rol_id: gerenteRol };
+    await supervisora.put(`/api/usuarios/${await idDe('ssup')}`).send(datos).expect(409); // su propio rol
+    const aOtro = await supervisora.put(`/api/usuarios/${await idDe('lmora')}`).send(datos).expect(403);
+    assert.ok(aOtro.body.campos.rol_id);
+    assert.equal((await gerente.get(`/api/usuarios/${await idDe('lmora')}`).expect(200)).body.rol, 'Mesero');
+  });
+
+  test('no edita, restablece, da de baja ni reactiva a un Gerente, ni a nadie con permisos que ella no tiene', async () => {
+    const lsaenz = await idDe('lsaenz');
+    const datos = { nombre_completo: 'Luis Sáenz Jiménez', correo: 'otro@correo.com', rol_id: await rolId('Gerente') };
+    for (const r of [
+      await supervisora.put(`/api/usuarios/${lsaenz}`).send(datos),
+      await supervisora.post(`/api/usuarios/${lsaenz}/restablecer-contrasena`),
+      await supervisora.post(`/api/usuarios/${lsaenz}/dar-de-baja`),
+    ]) {
+      assert.equal(r.status, 403, r.request.url);
+      assert.match(r.body.mensaje, /^No puedes administrar la cuenta de Luis Sáenz Jiménez: el rol Gerente tiene permisos que el tuyo no tiene/);
+      assert.ok(!('temporal' in r.body));
+    }
+    assert.equal((await entrar('lsaenz')).r.status, 200, 'su contraseña y su cuenta siguen igual');
+
+    // Una cajera cobra, y ella no
+    const cajera = await supervisora.post(`/api/usuarios/${await idDe('mdiaz')}/restablecer-contrasena`).expect(403);
+    assert.match(cajera.body.mensaje, /«Registrar pagos»/);
+
+    const t = await temporal();
+    const { body: ex } = await alta({ nombre_completo: 'Ex Gerente', nombre_usuario: 'exgerente', rol_id: await rolId('Gerente'), contrasena_temporal: t }).expect(201);
+    await gerente.post(`/api/usuarios/${ex.id}/dar-de-baja`).expect(200);
+    await supervisora.post(`/api/usuarios/${ex.id}/reactivar`).expect(403);
+  });
+
+  test('sí administra a los meseros, porque su rol tiene sus permisos', async () => {
+    const r = await nuevo('Mesero', 'meseronuevo');
+    assert.equal(r.status, 201);
+    const id = r.body.id;
+    await supervisora.put(`/api/usuarios/${id}`).send({ nombre_completo: 'Mesero Nuevo', rol_id: await rolId('Mesero') }).expect(200);
+    await supervisora.post(`/api/usuarios/${id}/restablecer-contrasena`).expect(200);
+    await supervisora.post(`/api/usuarios/${id}/dar-de-baja`).expect(200);
+    await supervisora.post(`/api/usuarios/${id}/reactivar`).expect(200);
   });
 });
 

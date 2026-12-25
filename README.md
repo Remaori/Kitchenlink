@@ -111,6 +111,7 @@ Dispositivos del restaurante (navegador)
 - Sesión con JWT en una cookie `HttpOnly` y `SameSite=Strict`. Cada sesión tiene una fila en la base, así
   que cerrar sesión o dar de baja a un usuario corta su acceso al instante.
 - Los permisos se revisan en la API y otra vez en la base.
+- Nadie asigna un rol, marca una casilla ni administra una cuenta con permisos que su propio rol no tiene.
 - La bitácora registra altas, bajas, cambios de rol y restablecimientos de contraseña, con quién y cuándo.
 
 Diagramas y detalle en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
@@ -138,8 +139,11 @@ La guía paso a paso (Windows y Ubuntu, acceso desde otros equipos de la red loc
 | `lsaenz` | `Kitchen2026` | Gerente |
 | `smendez` | `Temporal2026` | Mesero recién dado de alta: al entrar pide crear su contraseña |
 
-Los demás usuarios están en [database/README.md](database/README.md). Para una instalación real:
-`npm run db:instalar -- --sin-demo` y después `npm run usuario:gerente -- <usuario> "<Nombre>"`.
+Los demás usuarios están en [database/README.md](database/README.md). Estas contraseñas son públicas: para una
+instalación real, `npm run db:instalar -- --sin-demo` y después `npm run usuario:gerente -- <usuario> "<Nombre>"`.
+
+Si la base ya está instalada, `db:instalar` se detiene sin tocar sus datos. Para borrarla y empezar de cero hay que
+pedirlo: `npm run db:instalar -- --recrear` (o `-- --recrear --sin-demo`).
 
 ## Comandos
 
@@ -153,7 +157,7 @@ Los demás usuarios están en [database/README.md](database/README.md). Para una
 | `npm run e2e:caja-negra` | Pruebas de caja negra por caso de uso; arma su documento con capturas ([PDF](docs/PRUEBAS_CAJA_NEGRA.pdf)) |
 | `npm run e2e` | Pruebas de pantalla (inicio de sesión, alta de usuarios y una mesa de mesero a cocina) |
 | `npm run build` | Compila la aplicación para Nginx (`frontend/dist`) |
-| `npm run db:instalar [-- --recrear \| --sin-demo]` | Crea o actualiza la base |
+| `npm run db:instalar [-- --recrear --sin-demo]` | Crea la base; con `--recrear`, borra la que haya; con `--sin-demo`, sin usuarios ni datos |
 | `npm run db:conectividad [-- --api URL]` | Verifica la conexión API ↔ PostgreSQL y genera un reporte |
 | `npm run db:respaldar [-- <carpeta>]` | Copia completa de la base con `pg_dump` (restaurar: [guía](docs/GUIA_ENTORNO.md), 8.4) |
 | `npm run usuario:gerente -- <usuario> "<Nombre>"` | Primer gerente de una base vacía |
@@ -161,10 +165,10 @@ Los demás usuarios están en [database/README.md](database/README.md). Para una
 
 ## Pruebas
 
-- `npm test`: 187 pruebas automáticas (node:test + supertest) sobre una base aparte. Cubren la conexión y los
-  permisos mínimos, el inicio de sesión y las sesiones, los roles y los usuarios, el menú, las mesas, las
-  reservaciones y la lista de espera, las comandas y el panel de cocina y barra, incluidas peticiones que
-  llegan al mismo tiempo, el reloj de demostración y el tiempo real.
+- `npm test`: 196 pruebas automáticas (node:test + supertest) sobre una base aparte. Cubren la instalación de la
+  base, la conexión y los permisos mínimos, el inicio de sesión y las sesiones, los roles y los usuarios, el
+  menú, las mesas, las reservaciones y la lista de espera, las comandas y el panel de cocina y barra, incluidas
+  peticiones que llegan al mismo tiempo, el reloj de demostración y el tiempo real.
 - `npm run db:conectividad`: 24 verificaciones de la conexión entre la API y PostgreSQL.
 - `npm run e2e:validacion`: las pruebas de validación en pantalla. Microsoft Edge recorre solo 37 casos como
   una persona (escribe, hace clic y espera el texto exacto del diseño) y guarda una captura por caso. Detalles

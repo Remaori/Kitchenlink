@@ -131,6 +131,7 @@ herramientas según la regla:
 | Mismo mensaje para usuario inexistente y contraseña incorrecta | `seguridad/servicio.js` |
 | Límite de intentos fallidos por usuario y por equipo | `seguridad/limitador.js` |
 | Permisos en la API y otra vez en la base | `seguridad/middleware.js` · triggers |
+| Nadie da permisos, ni administra cuentas con permisos, que su rol no tiene | `seguridad/alcance.js` |
 | Encabezados de seguridad HTTP (Helmet) | `app.js` |
 | Rol de base de datos con permisos mínimos | `database/02_permisos_app.sql` |
 

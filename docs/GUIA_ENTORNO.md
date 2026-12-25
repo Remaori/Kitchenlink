@@ -88,10 +88,12 @@ Debe terminar con:
 
 y la tabla de usuarios de demostración (contraseña `Kitchen2026`; `smendez` tiene la temporal `Temporal2026`).
 
-**Si ya tenías una base `kitchenlink`** de las pruebas anteriores, el script la reutiliza y te avisa si
-está en WIN1252. En ese caso recréala en UTF8 (cierra antes las pestañas de pgAdmin abiertas sobre ella):
+**Si ya tenías la base `kitchenlink` instalada**, el script se detiene sin tocar sus datos. Para borrarla y
+empezar de cero (por ejemplo, después de un `git pull` que cambió el esquema, o si está en WIN1252: así queda
+en UTF8), cierra antes las pestañas de pgAdmin abiertas sobre ella:
 
 ```powershell
+npm run db:respaldar                 # solo si tiene algo que quieras conservar (8.4)
 npm run db:instalar -- --recrear
 ```
 
@@ -140,6 +142,7 @@ ipconfig           # anota la "Dirección IPv4", p. ej. 192.168.1.50
 
 - Si Windows pregunta por el Firewall para Node.js, permite **Redes privadas**.
 - Si están en el hotspot del celular, en Windows ve a Configuración → Red → (la red) → **Red privada**.
+- Úsalo solo en una red de ustedes: es el servidor de desarrollo de Vite, no está hecho para una red abierta.
 
 En la laptop **cliente** (no necesita tener nada instalado):
 
@@ -175,6 +178,20 @@ http://TU_IP   ── misma red ──▶  Nginx :80  → redirige a https://
 A diferencia de `npm run dev`, aquí no corre Vite: Nginx entrega los archivos ya compilados y reenvía
 `/api` a Express, que sigue escuchando solo en `127.0.0.1`. `TU_IP` es la IPv4 del Wi-Fi de la
 laptop servidor (`ipconfig`; ignora la de "vEthernet (WSL)").
+
+**¿Presentación o restaurante real?** Para presentar, la base con los datos de demostración está bien. Para un
+restaurante real **no**: `lsaenz` y las demás cuentas de la sección 4 usan una contraseña que está publicada en este
+repositorio, así que cualquiera en la misma red podría entrar como Gerente. Instala la base vacía y crea al primer
+gerente:
+
+```powershell
+npm run db:respaldar                              # solo si la base tiene algo que quieras conservar (8.4)
+npm run db:instalar -- --recrear --sin-demo       # borra la base que haya y la deja sin usuarios ni datos
+npm run usuario:gerente -- usuario "Nombre Completo"
+```
+
+El último comando imprime una contraseña temporal; al entrar, el sistema pide crear la propia. Los demás usuarios
+se dan de alta desde la aplicación (Usuarios y roles).
 
 ### 8.1 Preparación (una sola vez, en la laptop servidor)
 
@@ -243,6 +260,8 @@ En la laptop servidor:
    $env:NODE_ENV='production'; $env:COOKIE_SECURE='true'; npm start -w backend
    ```
    Debe decir `entorno: production` y `Base de datos: kitchenlink como kitchenlink_app ✓`.
+   - Si además avisa que hay cuentas con la contraseña de demostración: en una presentación es normal; en un
+     restaurante real, detén la API e instala la base sin ellas (inicio de esta sección).
    - `COOKIE_SECURE=true`: la cookie de sesión solo viaja por HTTPS. Con `NODE_ENV=production` ya es
      así aunque se olvide, salvo que `backend/.env` diga `COOKIE_SECURE=false`.
    - `NODE_ENV=production`: los errores no muestran detalles internos.
@@ -258,21 +277,29 @@ En la laptop servidor:
    .\nginx -t
    start .\nginx.exe
    ```
-   Si Windows pregunta por el Firewall, permite el acceso para el tipo de red que estén usando
-   (una red nueva, como el hotspot, suele quedar como **Pública**). El permiso vale solo para ese tipo
-   de red: si después usan una red del otro tipo y la laptop cliente no carga, agrégalo desde PowerShell
-   **como administrador** (con la ruta de tu `nginx.exe`):
+   Si Windows pregunta por el Firewall, marca solo **Redes privadas**. Una red nueva, como el hotspot, suele
+   quedar como **Pública**: cámbiala a **Red privada** en Configuración → Red → (la red). Hazlo solo con una red
+   de ustedes (el hotspot o la del restaurante), nunca con una abierta o de invitados.
+
+   Si aun así la laptop cliente no carga, agrega el permiso desde PowerShell **como administrador** (con la ruta de
+   tu `nginx.exe`). Abre solo los puertos de Nginx, y solo a los equipos de la misma red:
    ```powershell
-   New-NetFirewallRule -DisplayName "KitchenLink · Nginx" -Direction Inbound -Action Allow -Profile Private,Public -Program "C:\nginx\nginx.exe"
+   New-NetFirewallRule -DisplayName "KitchenLink · Nginx" -Direction Inbound -Action Allow -Profile Private -Protocol TCP -LocalPort 80,443 -RemoteAddress LocalSubnet -Program "C:\nginx\nginx.exe"
    ```
-   Para `npm run dev:red` es la misma línea con `-DisplayName "KitchenLink · Node.js"` y
+   Para `npm run dev:red` es la misma línea con `-DisplayName "KitchenLink · Node.js"`, `-LocalPort 5173` y
    `-Program "C:\Program Files\nodejs\node.exe"`.
+
+   **Si ya habías agregado la regla de una versión anterior de esta guía**, bórrala primero: abría todos los
+   puertos de esos programas, también en redes públicas.
+   ```powershell
+   Remove-NetFirewallRule -DisplayName "KitchenLink · Nginx", "KitchenLink · Node.js"
+   ```
 5. Comprueba en la laptop servidor: `https://TU_IP/api/salud` → `"estado":"ok"` y `"entorno":"production"`.
    Usa la IP, no `https://localhost` (ver la tabla de abajo).
 
 En la laptop cliente: abre `https://TU_IP` (si alguien escribe `http://`, Nginx lo manda a `https://`) y
-entra, por ejemplo, con `dbenitez` / `Kitchen2026` (Jefe de cocina) mientras el servidor usa `lsaenz`
-(Gerente): dos dispositivos con roles distintos.
+entra. En la presentación, por ejemplo, con `dbenitez` / `Kitchen2026` (Jefe de cocina) mientras el servidor usa
+`lsaenz` (Gerente): dos dispositivos con roles distintos.
 
 **Plan B:** si la red falla, en la laptop servidor `https://127.0.0.1` funciona siempre (el certificado
 incluye esa dirección).
@@ -288,6 +315,9 @@ y `Ctrl+C` en la terminal de la API. Nginx **no** se detiene al cerrar la termin
 plano hasta `.\nginx -s stop` o hasta reiniciar la laptop, y mientras corre cualquier equipo de la
 misma red puede abrir la pantalla de inicio de sesión. Tampoco arranca solo al encender la laptop.
 Después de editar `nginx.conf` con Nginx corriendo: `.\nginx -s reload`.
+
+Si esa laptop ya no va a ser el servidor, quita también el permiso del firewall (PowerShell como administrador):
+`Remove-NetFirewallRule -DisplayName "KitchenLink · Nginx"`.
 
 ### 8.4 Respaldo de la base
 
@@ -325,7 +355,7 @@ unos cientos de KB).
 | `502 Bad Gateway` / "El servidor de KitchenLink no responde" | La API no está corriendo (8.2.3) |
 | "La conexión no es privada" en la laptop servidor | La IP actual no está en el certificado: regéneralo (8.1.3) y `.\nginx -s reload` |
 | "La conexión no es privada" en la laptop cliente | Falta instalar `rootCA.pem` (8.1.5), o acepten la advertencia |
-| La laptop cliente no carga nada | No están en la misma red, la red aísla a los equipos (escuela, invitados) o el firewall lo bloquea: usen el hotspot |
+| La laptop cliente no carga nada | No están en la misma red, la red aísla a los equipos (escuela, invitados) o el firewall lo bloquea: usen el hotspot, marcado como red privada (8.2.4) |
 | `bind() … failed` en `C:\nginx\logs\error.log` | Nginx ya estaba corriendo u otro programa usa el puerto 80/443: `.\nginx -s stop` y vuelve a arrancarlo |
 | Después, `http://localhost:5173` se cambia solo a `https` | El navegador recordó HSTS (lo envía la API). En `chrome://net-internals/#hsts` → *Delete domain security policies* → `localhost` |
 
