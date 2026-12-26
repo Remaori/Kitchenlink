@@ -65,7 +65,7 @@ equivalencia y una ficha por caso con su captura; luego las pruebas de seguridad
 - **Pruebas de seguridad.** Los tipos de ataque están en `ATAQUES` (`caja-negra/casos-de-uso.js`)
   y sus casos (CS-xx-yy) en `15-seguridad.spec.js`. Casi todos mandan la petición directo a la API, sin la
   pantalla (`clienteApi` y `pedir`), y `mostrarPeticiones` deja como captura la petición y la respuesta. Van al
-  final para no cambiar los datos de los casos de uso; la fuerza bruta, al último (deja a `dbenitez` bloqueado
+  final para no cambiar los datos de los casos de uso; la fuerza bruta, al último (deja a `dfuentes` bloqueado
   15 minutos en esa API de pruebas).
 - **Control de versiones.** Una corrida completa (no la del modo en vivo, que es solo para ver) reemplaza
   `docs/PRUEBAS_CAJA_NEGRA.pdf` y anota su revisión en `caja-negra/historial.json`. Una corrida de un solo archivo

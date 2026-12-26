@@ -150,14 +150,14 @@ caso({
 
 caso({
   id: 'CN-08-08', tecnica: 'Escenario principal', titulo: 'Entregar lo que cocina marcó como listo',
-  actor: 'Mesero (cruiz) · Jefe de cocina (dbenitez) en su pantalla',
+  actor: 'Mesero (cruiz) · Jefe de cocina (dfuentes) en su pantalla',
   precondicion: 'Cocina prepara el Guacamole de la Mesa 11 y lo marca como listo en el panel (CU-09).',
   pasos: ['En otra pantalla, cocina presiona "Empezar a preparar" y "Marcar como listo" en la tarjeta de la Mesa 11',
     'Sin recargar, el mesero ve "Entregar" en el Guacamole y lo presiona'],
   esperado: 'Al mesero le aparece "Entregar" sin recargar; al presionarlo: "Guacamole: entregado en la mesa."',
 }, async () => {
   await enLaComanda();
-  const cocina = await otraVentana('dbenitez');
+  const cocina = await otraVentana('dfuentes');
   try {
     await cocina.goto(`${BASE}/cocina`);
     const tarjeta = cocina.locator('article.tarjeta-envio').filter({ hasText: 'Mesa 11' });

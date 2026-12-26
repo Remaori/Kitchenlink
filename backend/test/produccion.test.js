@@ -13,7 +13,7 @@ const titulo = (t) => `Mesa ${t.mesa} · Envío ${t.envio_numero}`;
 before(async () => {
   await prepararBase();
   relojDePantallas();
-  ({ agente: cocina } = await entrar('dbenitez'));
+  ({ agente: cocina } = await entrar('dfuentes'));
   ({ agente: mesero } = await entrar('cruiz'));
 });
 after(cerrarBase);

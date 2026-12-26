@@ -62,7 +62,7 @@ test('--recrear la borra y la instala de nuevo, aunque haya conexiones abiertas'
 
 test('se reconocen las cuentas que siguen con la contraseña de demostración, hasta que la cambian', async () => {
   // Todas menos jvega, que está dado de baja y no puede entrar
-  const todas = ['alopez', 'aruiz', 'cruiz', 'dbenitez', 'lmora', 'lsaenz', 'mdiaz', 'smendez'];
+  const todas = ['alopez', 'aruiz', 'cruiz', 'dfuentes', 'lmora', 'lsaenz', 'mdiaz', 'smendez'];
   assert.deepEqual(await cuentasDemo(), todas);
   await restablecerDesdeServidor('lsaenz');
   assert.deepEqual(await cuentasDemo(), todas.filter((u) => u !== 'lsaenz'));

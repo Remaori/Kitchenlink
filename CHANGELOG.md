@@ -21,7 +21,7 @@ Los cambios importantes de cada versión de KitchenLink. El formato sigue
 - **La gráfica de ventas:** un día va por hora y varios días por día, con el nombre del día ("mié 16") para
   distinguir entre semana y fin de semana; el subtítulo da el total y el promedio diario, y una línea discreta marca
   ese promedio. Sin ventas dice "Sin ventas en este periodo", y al cambiar de fechas no parpadea.
-- **Documento de pruebas:** portada de documento técnico, con los autores, y la hora real de la corrida.
+- **Documento de pruebas:** portada de documento técnico, con el autor, y la hora real de la corrida.
 
 ### Corregido
 

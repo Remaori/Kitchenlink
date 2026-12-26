@@ -85,7 +85,7 @@ describe('Qué avisos llegan', () => {
 
   before(async () => {
     mesero = await entrar('cruiz');
-    const deCocina = await entrar('dbenitez');
+    const deCocina = await entrar('dfuentes');
     const deCaja = await entrar('mdiaz');
     cocina = dispositivo(deCocina.cookie);
     caja = dispositivo(deCaja.cookie);

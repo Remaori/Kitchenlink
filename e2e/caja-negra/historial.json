@@ -34,5 +34,14 @@
     "pasan": 159,
     "fallan": 0,
     "pendientes": 0
+  },
+  {
+    "revision": "2026-12-25",
+    "ejecutada": "2026-12-26T02:32:54.696Z",
+    "casos_de_uso": 14,
+    "casos": 159,
+    "pasan": 159,
+    "fallan": 0,
+    "pendientes": 0
   }
 ]

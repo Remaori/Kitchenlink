@@ -161,12 +161,12 @@ caso({
 
 caso({
   id: 'CN-04-08', tecnica: 'Valor límite', titulo: 'Asignar 86 sin motivo o con un motivo de 2 caracteres',
-  actor: 'Jefe de cocina (dbenitez)',
+  actor: 'Jefe de cocina (dfuentes)',
   entradas: [invalido('Motivo del 86', '', 'Vacío (es obligatorio)'), invalido('Motivo del 86', 'No', 'Menos de 3 caracteres (2: el mínimo − 1)')],
   pasos: ['Productos 86 → Guacamole → "Asignar 86"', 'Sin motivo → "Asignar 86"', 'Motivo "No" → "Asignar 86"'],
   esperado: 'Vacío: "Escribe el motivo."; con 2 caracteres: "El motivo: al menos 3 caracteres." El producto sigue disponible.',
 }, async () => {
-  await menu('dbenitez', 'Productos 86');
+  await menu('dfuentes', 'Productos 86');
   await filaProducto('Guacamole').getByRole('button', { name: 'Asignar 86' }).click();
   await dialogo().getByRole('button', { name: 'Asignar 86' }).click();
   const vacio = await vio('Escribe el motivo.', dialogo());
@@ -180,12 +180,12 @@ caso({
 
 caso({
   id: 'CN-04-09', tecnica: 'Escenario principal', titulo: 'Asignar 86 con motivo: sigue en el menú pero ya no se captura',
-  actor: 'Jefe de cocina (dbenitez)',
+  actor: 'Jefe de cocina (dfuentes)',
   entradas: [valido('Motivo del 86', 'Se acabó el aguacate', 'De 3 a 160 caracteres')],
   pasos: ['Productos 86 → Guacamole → "Asignar 86"', 'Escribir el motivo', 'Presionar "Asignar 86"'],
   esperado: '"Guacamole quedó con 86: ya no se puede capturar." y el producto dice "Asignado 86" con su motivo.',
 }, async () => {
-  await menu('dbenitez', 'Productos 86');
+  await menu('dfuentes', 'Productos 86');
   await filaProducto('Guacamole').getByRole('button', { name: 'Asignar 86' }).click();
   await dialogo().getByLabel('Motivo').fill('Se acabó el aguacate');
   await dialogo().getByRole('button', { name: 'Asignar 86' }).click();
@@ -196,11 +196,11 @@ caso({
 
 caso({
   id: 'CN-04-10', tecnica: 'Transición de estado', titulo: 'Quitar el 86: vuelve a estar disponible y queda en el historial',
-  actor: 'Jefe de cocina (dbenitez)', precondicion: 'Guacamole tiene 86 (CN-04-09).',
+  actor: 'Jefe de cocina (dfuentes)', precondicion: 'Guacamole tiene 86 (CN-04-09).',
   pasos: ['Productos 86 → Guacamole → "Quitar 86"', 'Abrir la pestaña "Historial de 86"'],
   esperado: 'Asignado 86 → Disponible: "Guacamole vuelve a estar disponible."; en el historial su 86 queda cerrado con hora y quién, no se borra.',
 }, async () => {
-  await menu('dbenitez', 'Productos 86');
+  await menu('dfuentes', 'Productos 86');
   await filaProducto('Guacamole').getByRole('button', { name: 'Quitar 86' }).click();
   const aviso = await vio('Guacamole vuelve a estar disponible.');
   await p.getByRole('button', { name: 'Historial de 86' }).click();

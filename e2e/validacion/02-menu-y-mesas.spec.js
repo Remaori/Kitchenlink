@@ -43,7 +43,7 @@ caso('PV-23', 'Un precio mal escrito no se adivina ("12,50" no es $1,250)', asyn
 });
 
 caso('PV-24', 'Asignar 86 con motivo (jefe de cocina)', async () => {
-  await entrarComo('dbenitez', /Hola, Diego/);
+  await entrarComo('dfuentes', /Hola, Darío/);
   await p.goto(BASE + '/menu');
   await p.getByRole('heading', { name: 'Productos 86' }).waitFor();
   await filaProducto('Guacamole').getByRole('button', { name: 'Asignar 86' }).click();
@@ -60,7 +60,7 @@ caso('PV-25', 'Historial de 86: cada vez que algo se agotó, con motivo, fecha y
   await fila.getByText('Guacamole').waitFor();
   await fila.getByText('Sigue agotado').waitFor();
   const pay = await p.locator('tbody tr', { hasText: 'Pay de limón' }).count();
-  return `arriba Guacamole (Sigue agotado, lo marcó Diego Benítez); el Pay de limón aparece ${pay} veces (ayer y hoy)`;
+  return `arriba Guacamole (Sigue agotado, lo marcó Darío Fuentes); el Pay de limón aparece ${pay} veces (ayer y hoy)`;
 });
 
 caso('PV-26', 'Quitar 86: vuelve a estar disponible y el registro se cierra, no se borra', async () => {

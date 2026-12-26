@@ -298,7 +298,7 @@ En la laptop servidor:
    Usa la IP, no `https://localhost` (ver la tabla de abajo).
 
 En la laptop cliente: abre `https://TU_IP` (si alguien escribe `http://`, Nginx lo manda a `https://`) y
-entra. En la presentación, por ejemplo, con `dbenitez` / `Kitchen2026` (Jefe de cocina) mientras el servidor usa
+entra. En la presentación, por ejemplo, con `dfuentes` / `Kitchen2026` (Jefe de cocina) mientras el servidor usa
 `lsaenz` (Gerente): dos dispositivos con roles distintos.
 
 **Plan B:** si la red falla, en la laptop servidor `https://127.0.0.1` funciona siempre (el certificado

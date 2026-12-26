@@ -79,7 +79,7 @@ END $$;
 CREATE OR REPLACE FUNCTION pg_temp.enviar(p_folio text, p_usuario text) RETURNS bigint LANGUAGE sql AS $$
     SELECT kitchenlink.fn_enviar_comanda(pg_temp.c(p_folio), pg_temp.u(p_usuario)) $$;
 -- 06 · Botones de la tarjeta (envío + destino)
-CREATE OR REPLACE FUNCTION pg_temp.avanzar(p_folio text, p_envio int, p_destino text, p_estado text, p_usuario text DEFAULT 'dbenitez') RETURNS integer LANGUAGE sql AS $$
+CREATE OR REPLACE FUNCTION pg_temp.avanzar(p_folio text, p_envio int, p_destino text, p_estado text, p_usuario text DEFAULT 'dfuentes') RETURNS integer LANGUAGE sql AS $$
     SELECT kitchenlink.fn_avanzar_envio((SELECT id FROM kitchenlink.envio WHERE comanda_id = pg_temp.c(p_folio) AND numero = p_envio),
                                         p_destino::kitchenlink.destino_produccion, p_estado::kitchenlink.estado_linea, pg_temp.u(p_usuario)) $$;
 
@@ -118,7 +118,7 @@ SELECT r.id, v.nombre, v.usuario, v.tel, 'bcrypt:temporal'
 FROM (VALUES (1,'Gerente','Luis Sáenz Jiménez','lsaenz','55 1000 0001'),
              (2,'Hostess','Ana López','alopez','55 1000 0002'),
              (3,'Mesero','Carlos Ruiz','cruiz','55 1000 0003'),
-             (4,'Jefe de cocina','Diego Benítez','dbenitez','55 1000 0004'),
+             (4,'Jefe de cocina','Darío Fuentes','dfuentes','55 1000 0004'),
              (5,'Cajera','Marta Díaz','mdiaz','55 1000 0005'),
              (6,'Encargado de barra','Jorge Vega','jvega','55 1000 0006'),
              (7,'Mesero','Luis Mora','lmora','55 1000 0007'),
@@ -177,7 +177,7 @@ JOIN categoria c ON c.nombre = v.cat
 ORDER BY v.n;                                         -- el orden de alta es el orden en pantalla
 -- 09 · Productos 86 (su propia tabla). Días anteriores: el jefe de cocina los marcó y los
 -- regresó; el registro se queda para saber qué se agota y por qué.
-SELECT pg_temp.actor('dbenitez');
+SELECT pg_temp.actor('dfuentes');
 SELECT pg_temp.reloj('2026-09-20 18:40');
 INSERT INTO producto_86 (producto_id, motivo) VALUES (pg_temp.p('Guacamole'), 'Se acabó el aguacate');
 SELECT pg_temp.reloj('2026-09-20 21:15');
@@ -321,7 +321,7 @@ SELECT pg_temp.actor('');
 --  Verificaciones de la Parte A (lo que dice la base a las 19:09)
 -- ---------------------------------------------------------------------
 -- 01, 01b, 02a, 02b · Usuarios
-SELECT pg_temp.r(1, '02a', 'Lista de usuarios en el orden de la pantalla, con su estado', 'Luis Sáenz Jiménez: Activo · Ana López: Activo · Carlos Ruiz: Activo · Diego Benítez: Activo · Marta Díaz: Activo · Luis Mora: Activo · Ana Ruiz: Activo · Jorge Vega: Dado de baja · Sofía Méndez Ortega: Pendiente',
+SELECT pg_temp.r(1, '02a', 'Lista de usuarios en el orden de la pantalla, con su estado', 'Luis Sáenz Jiménez: Activo · Ana López: Activo · Carlos Ruiz: Activo · Darío Fuentes: Activo · Marta Díaz: Activo · Luis Mora: Activo · Ana Ruiz: Activo · Jorge Vega: Dado de baja · Sofía Méndez Ortega: Pendiente',
     (SELECT string_agg(nombre_completo || ': ' || estado_etiqueta, ' · ' ORDER BY CASE estado WHEN 'activo' THEN 1 WHEN 'dado_de_baja' THEN 2 ELSE 3 END, id) FROM v_usuarios));
 SELECT pg_temp.r(2, '02a', 'El usuario Pendiente aparece al final y su último acceso es "Nunca"', 'Sofía Méndez Ortega · Pendiente · Nunca',
     (SELECT nombre_completo || ' · ' || estado_etiqueta || ' · ' || COALESCE(to_char(ultimo_acceso, 'HH24:MI'), 'Nunca') FROM v_usuarios OFFSET 8 LIMIT 1));
@@ -446,7 +446,7 @@ SELECT pg_temp.r(48, '09', 'Productos con 86', 'Pay de limón: 86 · Risotto de 
     (SELECT string_agg(p.nombre || ': 86', ' · ' ORDER BY p.nombre) FROM producto p
      WHERE EXISTS (SELECT 1 FROM producto_86 o WHERE o.producto_id = p.id AND o.quitado_en IS NULL)));
 SELECT pg_temp.r(74, '09', 'Historial de 86 del Pay de limón: el de ayer se quitó y el de hoy sigue abierto (no se borra)',
-    '21/09 14:10–17:30 Se terminó el limón amarillo (Diego Benítez) · 22/09 16:00–… Se terminó el limón amarillo (Luis Sáenz Jiménez)',
+    '21/09 14:10–17:30 Se terminó el limón amarillo (Darío Fuentes) · 22/09 16:00–… Se terminó el limón amarillo (Luis Sáenz Jiménez)',
     (SELECT string_agg(to_char(o.asignado_en, 'DD/MM HH24:MI') || '–' || COALESCE(to_char(o.quitado_en, 'HH24:MI'), '…') || ' ' || o.motivo
                        || ' (' || u.nombre_completo || ')', ' · ' ORDER BY o.asignado_en)
      FROM producto_86 o JOIN usuario u ON u.id = o.asignado_por_usuario_id WHERE o.producto_id = pg_temp.p('Pay de limón')));

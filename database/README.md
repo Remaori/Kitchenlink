@@ -39,7 +39,7 @@ crear la base, el rol y el esquema. La aplicación se conecta siempre como `kitc
 | `lsaenz` | Gerente | `Kitchen2026` | Entra con los 17 permisos |
 | `alopez` | Hostess | `Kitchen2026` | Entra |
 | `cruiz`, `lmora`, `aruiz` | Mesero | `Kitchen2026` | Entra |
-| `dbenitez` | Jefe de cocina | `Kitchen2026` | Entra |
+| `dfuentes` | Jefe de cocina | `Kitchen2026` | Entra |
 | `mdiaz` | Cajera | `Kitchen2026` | Entra |
 | `smendez` | Mesero (Pendiente) | `Temporal2026` | Pide crear su contraseña (01b) |
 | `jvega` | Encargado de barra (Dado de baja) | `Kitchen2026` | No lo deja entrar |

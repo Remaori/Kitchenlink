@@ -227,6 +227,6 @@ kitchenlink/
 - [Diagrama entidad-relación](docs/erd/)
 - [Cambios por versión](CHANGELOG.md) · [Cómo contribuir](CONTRIBUTING.md)
 
-## Autores
+## Autor
 
-Luis Antonio Sáenz Jiménez · Diego Jerónimo Benítez
+Luis Antonio Sáenz Jiménez

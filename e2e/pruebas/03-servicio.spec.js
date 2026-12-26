@@ -9,7 +9,7 @@ const AL_INSTANTE = { timeout: 5_000 };
 
 test('una mesa de principio a fin: mesero, cocina y caja en sus pantallas, y el corte Z cuadra', async ({ browser }) => {
   test.setTimeout(120_000);
-  const cocina = await dispositivo(browser, 'dbenitez');
+  const cocina = await dispositivo(browser, 'dfuentes');
   await cocina.goto('/cocina');
   await expect(cocina.getByRole('heading', { name: 'Panel de cocina' })).toBeVisible();
 

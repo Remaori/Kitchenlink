@@ -46,7 +46,7 @@ describe('04 · El salón a las 19:09', () => {
     await mapa(mesero);
     const { agente: caja } = await entrar('mdiaz');
     await mapa(caja);
-    const { agente: cocina } = await entrar('dbenitez');
+    const { agente: cocina } = await entrar('dfuentes');
     await cocina.get('/api/mesas').expect(403);
   });
 

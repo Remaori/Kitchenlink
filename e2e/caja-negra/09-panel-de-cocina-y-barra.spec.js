@@ -10,14 +10,14 @@ const prepara = (producto) => p.locator('article.tarjeta-envio .tarjeta-envio-pr
 const columna = (titulo) => p.locator('section.panel-columna').filter({ has: p.getByRole('heading', { name: titulo }) });
 
 async function panel(destino = 'cocina') {
-  await como('dbenitez');
+  await como('dfuentes');
   await p.goto(`${BASE}/${destino}`);
   await p.getByRole('heading', { name: `Panel de ${destino}` }).waitFor();
 }
 
 caso({
   id: 'CN-09-01', tecnica: 'Escenario principal', titulo: 'El panel de cocina muestra los envíos por estado, con la nota de mesa',
-  actor: 'Jefe de cocina (dbenitez)', precondicion: 'Hay envíos de cocina en los tres estados; la C-1042 tiene la nota "Un comensal es alérgico al cacahuate".',
+  actor: 'Jefe de cocina (dfuentes)', precondicion: 'Hay envíos de cocina en los tres estados; la C-1042 tiene la nota "Un comensal es alérgico al cacahuate".',
   pasos: ['Entrar como jefe de cocina → Panel de cocina'],
   esperado: 'Tres columnas (Por preparar, En preparación, Listo para entregar) con cuántos envíos tiene cada una; las tarjetas de la Mesa 08 muestran la nota de mesa en rojo.',
 }, async () => {
@@ -32,7 +32,7 @@ caso({
 
 caso({
   id: 'CN-09-02', tecnica: 'Transición de estado', titulo: 'Una tarjeta avanza de Por preparar a En preparación y a Listo',
-  actor: 'Jefe de cocina (dbenitez)', precondicion: 'Los Tacos de camarón de la Mesa 08 están Por preparar.',
+  actor: 'Jefe de cocina (dfuentes)', precondicion: 'Los Tacos de camarón de la Mesa 08 están Por preparar.',
   pasos: ['En la tarjeta de los Tacos de camarón, "Empezar a preparar"', 'En la misma tarjeta, "Marcar como listo"'],
   esperado: 'Por preparar → En preparación → Listo para entregar; al marcarla lista dice "Se avisó a Carlos Ruiz".',
 }, async () => {
@@ -46,7 +46,7 @@ caso({
 
 caso({
   id: 'CN-09-03', tecnica: 'Escenario alterno', titulo: 'Un envío nuevo aparece solo, marcado como nuevo',
-  actor: 'Jefe de cocina (dbenitez) · Mesero (cruiz) en su tablet',
+  actor: 'Jefe de cocina (dfuentes) · Mesero (cruiz) en su tablet',
   precondicion: 'La C-1042 tiene sin enviar un Flan napolitano y dos Cafés de olla.',
   pasos: ['Cocina deja el panel abierto', 'En su tablet, el mesero abre la comanda de la Mesa 08 y presiona "Enviar 2 productos nuevos"', 'Sin recargar, cocina mira su panel'],
   esperado: 'La tarjeta del Flan napolitano aparece sola en Por preparar con la etiqueta "Nuevo" y el aviso "1 envío nuevo".',
@@ -68,7 +68,7 @@ caso({
 
 caso({
   id: 'CN-09-04', tecnica: 'Escenario principal', titulo: 'Barra solo ve lo que se prepara en barra',
-  actor: 'Jefe de cocina (dbenitez)', precondicion: 'El envío de CN-09-03 llevó un flan (cocina) y cafés de olla (barra).',
+  actor: 'Jefe de cocina (dfuentes)', precondicion: 'El envío de CN-09-03 llevó un flan (cocina) y cafés de olla (barra).',
   pasos: ['Panel → Barra', 'Revisar las tarjetas de la Mesa 08', 'Regresar a Cocina'],
   esperado: 'Barra prepara el Café de olla y no el flan; cocina prepara el flan y no el café (solo dice que lo hace barra).',
 }, async () => {

@@ -175,7 +175,7 @@ describe('01 · Iniciar sesión', () => {
 
 describe('Sesión y permisos', () => {
   test('GET /api/auth/sesion devuelve al usuario de la cookie', async () => {
-    const { agente } = await entrar('dbenitez', DEMO);
+    const { agente } = await entrar('dfuentes', DEMO);
     const r = await agente.get('/api/auth/sesion').expect(200);
     assert.equal(r.body.usuario.rol, 'Jefe de cocina');
     assert.deepEqual(r.body.permisos.map((p) => p.clave), ['produccion.ver', 'produccion.cambiar_estado', 'menu.asignar_86']);

@@ -3,7 +3,7 @@
 --  Motor:      PostgreSQL 16
 --  Proyecto:   Sistema de gestión de restaurante
 --  Fase:       Elaboración · Diseño físico (tablas y relaciones)
---  Autores:    Luis Antonio Sáenz Jiménez · Diego Jerónimo Benítez
+--  Autor:      Luis Antonio Sáenz Jiménez
 --  Fecha:      Octubre 2026
 -- =====================================================================
 --  CÓMO USARLO

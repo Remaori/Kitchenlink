@@ -29,7 +29,7 @@ describe('02a · Lista de usuarios', () => {
     const r = await gerente.get('/api/usuarios').expect(200);
     assert.equal(r.body.length, 9);
     assert.deepEqual(r.body.map((u) => u.nombre_usuario),
-      ['lsaenz', 'alopez', 'cruiz', 'dbenitez', 'mdiaz', 'lmora', 'aruiz', 'jvega', 'smendez']);
+      ['lsaenz', 'alopez', 'cruiz', 'dfuentes', 'mdiaz', 'lmora', 'aruiz', 'jvega', 'smendez']);
     const s = r.body.at(-1);
     assert.equal(s.estado_etiqueta, 'Pendiente');
     assert.equal(s.ultimo_acceso, null);
@@ -317,7 +317,7 @@ describe('02a · Ver historial', () => {
   });
 
   test('lo que deja una misma acción se lee de arriba abajo como el resto: el resultado sobre su causa', async () => {
-    const r = await gerente.get(`/api/usuarios/${await idDe('dbenitez')}/historial`).expect(200);
+    const r = await gerente.get(`/api/usuarios/${await idDe('dfuentes')}/historial`).expect(200);
     const textos = r.body.eventos.map((e) => e.texto);
     const estado = textos.indexOf('Estado de la cuenta: Pendiente → Activo');
     assert.ok(estado >= 0 && estado < textos.indexOf('Creó su propia contraseña'), textos.join(' / '));

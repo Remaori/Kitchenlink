@@ -435,18 +435,18 @@ test.describe('SEG-07', () => {
 
   caso({
     id: 'CS-07-01', tecnica: 'Fuerza bruta', titulo: 'Adivinar la contraseña del jefe de cocina',
-    actor: 'Atacante que conoce el usuario dbenitez, por la API',
+    actor: 'Atacante que conoce el usuario dfuentes, por la API',
     entradas: [malicioso('Contraseña', 'cinco contraseñas falsas seguidas', 'Probar hasta adivinar'), valido('Contraseña', 'Kitchen2026', 'La correcta, al sexto intento')],
     pasos: ['POST /api/auth/iniciar-sesion cinco veces con contraseñas equivocadas', 'Al sexto intento, con la contraseña correcta'],
     esperado: 'Los cinco primeros: 401 "Usuario o contraseña incorrectos."; el sexto, aunque es correcto: 429 "Demasiados intentos fallidos. Espera 15 min…".',
   }, async () => {
     const atacante = await clienteApi();
     const intentos = [];
-    for (const contrasena of ['123456', 'password', 'dbenitez2026', 'Kitchen2025', 'qwerty123']) {
-      intentos.push((await pedir(atacante, 'POST', '/api/auth/iniciar-sesion', { usuario: 'dbenitez', contrasena })).estado);
+    for (const contrasena of ['123456', 'password', 'dfuentes2026', 'Kitchen2025', 'qwerty123']) {
+      intentos.push((await pedir(atacante, 'POST', '/api/auth/iniciar-sesion', { usuario: 'dfuentes', contrasena })).estado);
     }
-    const sexto = await pedir(atacante, 'POST', '/api/auth/iniciar-sesion', { usuario: 'dbenitez', contrasena: 'Kitchen2026' });
-    await mostrarPeticiones('CS-07-01 · Seis intentos seguidos contra dbenitez', 'CS-07-01');
+    const sexto = await pedir(atacante, 'POST', '/api/auth/iniciar-sesion', { usuario: 'dfuentes', contrasena: 'Kitchen2026' });
+    await mostrarPeticiones('CS-07-01 · Seis intentos seguidos contra dfuentes', 'CS-07-01');
     exigir(intentos.every((e) => e === 401) && sexto.estado === 429, `${intentos.join(', ')} y el sexto ${sexto.estado}`);
     return `Intentos 1 a 5: ${intentos.join(', ')}; sexto (correcto): ${sexto.estado} "${sexto.cuerpo.mensaje}"`;
   });

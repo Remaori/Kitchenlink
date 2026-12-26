@@ -13,7 +13,7 @@ before(async () => {
   await prepararBase();
   relojDePantallas();
   ({ agente: gerente } = await entrar('lsaenz'));
-  ({ agente: cocina } = await entrar('dbenitez'));
+  ({ agente: cocina } = await entrar('dfuentes'));
   ({ agente: mesero } = await entrar('cruiz'));
 });
 after(cerrarBase);
@@ -131,7 +131,7 @@ describe('09 · Productos', () => {
     assert.equal(r.body.disponible, false);
     const b = await ultimaBitacora('producto', id);
     assert.equal(b.accion, 'asignar_86');
-    assert.equal(b.por, 'dbenitez');
+    assert.equal(b.por, 'dfuentes');
     const dos = await cocina.post(`/api/menu/productos/${id}/asignar-86`).send({ motivo: 'otra vez' }).expect(409);
     assert.equal(dos.body.mensaje, 'Costillas BBQ ya tiene 86.');
     await mesero.post(`/api/menu/productos/${id}/quitar-86`).expect(403);
@@ -165,8 +165,8 @@ describe('09 · Historial de 86 (tabla propia, revisión del 21 oct)', () => {
                             WHERE o.producto_id = $1 ORDER BY o.id`, [id]);
     // El del 20 de septiembre (datos de demostración) y el de ahora: los dos se quedan
     assert.deepEqual(filas.map((f) => [f.motivo, f.marco, f.regreso, f.cerrado]), [
-      ['Se acabó el aguacate', 'dbenitez', 'dbenitez', true],
-      ['Se acabó el aguacate', 'dbenitez', 'lsaenz', true],
+      ['Se acabó el aguacate', 'dfuentes', 'dfuentes', true],
+      ['Se acabó el aguacate', 'dfuentes', 'lsaenz', true],
     ]);
   });
 

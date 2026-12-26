@@ -23,13 +23,13 @@ const CANAL = process.env.E2E_NAVEGADOR || 'msedge';
 
 // Usuarios de los datos de demostración con los que se ejecutan los casos (database/README.md)
 const LOGO = fs.readFileSync(path.join(RAIZ, 'frontend', 'public', 'logo.svg'), 'utf8');
-const AUTORES = ['Luis Antonio Sáenz Jiménez', 'Diego Jerónimo Benítez'];
+const AUTOR = 'Luis Antonio Sáenz Jiménez';
 
 const USUARIOS = [
   ['lsaenz', 'Luis Sáenz Jiménez', 'Gerente', 'Activo'],
   ['alopez', 'Ana López', 'Hostess', 'Activo'],
   ['cruiz · lmora · aruiz', 'Carlos Ruiz · Luis Mora · Ana Ruiz', 'Mesero', 'Activo'],
-  ['dbenitez', 'Diego Benítez', 'Jefe de cocina', 'Activo'],
+  ['dfuentes', 'Darío Fuentes', 'Jefe de cocina', 'Activo'],
   ['mdiaz', 'Marta Díaz', 'Cajera', 'Activo'],
   ['jvega', 'Jorge Vega', 'Encargado de barra', 'Dado de baja'],
   ['smendez', 'Sofía Méndez Ortega', 'Mesero', 'Pendiente (contraseña temporal)'],
@@ -176,7 +176,7 @@ function documento({ resultados, revision, totales, historial, entorno }) {
     <tr><th>Sistema</th><td>KitchenLink · sistema de gestión de restaurante</td></tr>
     <tr><th>Versión</th><td>${esc(entorno.app)}</td></tr>
     <tr><th>Fecha</th><td>${fechaLarga(revision)}</td></tr>
-    <tr><th>Elaboraron</th><td>${AUTORES.map(esc).join('<br>')}</td></tr>
+    <tr><th>Elaboró</th><td>${esc(AUTOR)}</td></tr>
   </table>
 </section>
 
